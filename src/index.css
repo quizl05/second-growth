@@ -252,18 +252,31 @@
 
 /*
   Forest hero reveal. --lens is the one shared clip for every regrown layer and the pollen.
-  - lens mode (mouse): a circle built from --lens-x / --lens-y / --lens-r, so the lichen ring follows the
-    same values. ForestHero tweens --lens-x, --lens-y and --lens-scale inline.
+  - lens mode (mouse): a circle at --lens-x / --lens-y with radius --lens-r; the lichen ring follows the
+    same values. ForestHero tweens the unitless --lens-xn / --lens-yn (0–100) and --lens-scale inline.
   - split mode (touch, reduced motion; data-mode="split"): regrown to the right of --split.
+  - organic edge (lens mode, data-mask set by JS once the noise mask exists and mask-image is supported):
+    the circle clip is swapped for a canvas-generated blotchy mask, centred on the lens. See below.
 */
 @utility hero-lens-scope {
-  --lens-x: 63%;
-  --lens-y: 56%;
+  --lens-xn: 63;
+  --lens-yn: 56;
+  --lens-x: calc(var(--lens-xn) * 1%);
+  --lens-y: calc(var(--lens-yn) * 1%);
   --lens-base: 200px;
   --lens-scale: 1;
   --lens-r: calc(var(--lens-base) * var(--lens-scale));
   --split: 45%;
   --lens: circle(var(--lens-r) at var(--lens-x) var(--lens-y));
+
+  /*
+    Noise mask: its canvas spans 1.35 × the radius on each side (ragged edge reaches 1.25r).
+    mask-position percentages resolve against (box − mask), so offset = p% + w × (p − 0.5)
+    puts the mask's centre exactly on the lens centre.
+  */
+  --mask-w: calc(var(--lens-r) * 2.7);
+  --mask-x: calc(var(--lens-x) + var(--mask-w) * (var(--lens-xn) / 100 - 0.5));
+  --mask-y: calc(var(--lens-y) + var(--mask-w) * (var(--lens-yn) / 100 - 0.5));
 
   @media (width >= 80rem) {
     --lens-base: 250px;
@@ -336,4 +349,59 @@
     color-mix(in srgb, var(--color-charcoal) 62%, transparent) 0%,
     transparent 70%
   );
+}
+
+/*
+  Organic lens edge. Each regrown wrapper (.hero-lens-clip) carries the mask; its child
+  (.hero-lens-counter) undoes the wrapper's breathing transform, so the mask scales 0.97–1.03 and
+  turns ±2° around the lens centre while the photograph stays put. Without mask support data-mask is
+  never set and the circle clip-path above stays in charge.
+*/
+@keyframes lens-breathe {
+  0%,
+  100% {
+    transform: rotate(-2deg) scale(0.97);
+  }
+  50% {
+    transform: rotate(2deg) scale(1.03);
+  }
+}
+@keyframes lens-breathe-inverse {
+  0%,
+  100% {
+    transform: scale(1.0309) rotate(2deg);
+  }
+  50% {
+    transform: scale(0.9709) rotate(-2deg);
+  }
+}
+@layer utilities {
+  .hero-lens-scope[data-mode='lens'][data-mask] .hero-lens-clip {
+    clip-path: none;
+    -webkit-mask-image: var(--lens-mask);
+    mask-image: var(--lens-mask);
+    -webkit-mask-size: var(--mask-w) var(--mask-w);
+    mask-size: var(--mask-w) var(--mask-w);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: var(--mask-x) var(--mask-y);
+    mask-position: var(--mask-x) var(--mask-y);
+    transform-origin: var(--lens-x) var(--lens-y);
+    animation: lens-breathe 7s ease-in-out infinite;
+  }
+  .hero-lens-scope[data-mode='lens'][data-mask] .hero-lens-counter {
+    transform-origin: var(--lens-x) var(--lens-y);
+    animation: lens-breathe-inverse 7s ease-in-out infinite;
+  }
+  /* Must out-rank the rules above, whose animation shorthand resets the play state. */
+  .hero-lens-scope[data-mode='lens'][data-mask][data-offscreen] .hero-lens-clip,
+  .hero-lens-scope[data-mode='lens'][data-mask][data-offscreen] .hero-lens-counter {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-lens-scope .hero-lens-clip,
+    .hero-lens-scope .hero-lens-counter {
+      animation: none;
+    }
+  }
 }

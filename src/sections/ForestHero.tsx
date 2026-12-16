@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -9,6 +9,8 @@ import PillButton from '../components/PillButton.tsx'
 import { useFinePointer, usePrefersReducedMotion } from '../hooks/useMediaQuery.ts'
 import { getPlot, plotProgress, pricePerTree } from '../lib/content.ts'
 import { cn } from '../lib/cn.ts'
+import type { RevealState } from '../lib/heroParticles.ts'
+import { getLensMaskUrl, supportsMaskImage } from '../lib/lensMask.ts'
 
 gsap.registerPlugin(useGSAP)
 
@@ -47,18 +49,27 @@ type RevealMode = 'lens' | 'split'
  * Lens + parallax for pointer devices. Tweens run only while the pointer is over the hero
  * (plus the short ease back to rest on leave); nothing is scheduled when it is elsewhere.
  */
-function useLensInteraction(sectionRef: RefObject<HTMLElement | null>, enabled: boolean) {
+function useLensInteraction(
+  sectionRef: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  /** Shared with the particle shader, which reads it every frame. */
+  reveal: RevealState,
+) {
   useGSAP(
     () => {
       const el = sectionRef.current
       if (!enabled || !el) return
 
       // Tween a plain object and write the CSS variables from it: avoids GSAP parsing custom-property units.
+      // Unitless 0–100: CSS derives both the circle position and the noise-mask offset from these.
       const lens = { x: LENS_REST.x, y: LENS_REST.y, scale: LENS_REST.scale }
       const render = () => {
-        el.style.setProperty('--lens-x', `${lens.x}%`)
-        el.style.setProperty('--lens-y', `${lens.y}%`)
+        el.style.setProperty('--lens-xn', String(lens.x))
+        el.style.setProperty('--lens-yn', String(lens.y))
         el.style.setProperty('--lens-scale', String(lens.scale))
+        reveal.lensX = lens.x
+        reveal.lensY = lens.y
+        reveal.lensScale = lens.scale
       }
       render()
 
@@ -111,13 +122,130 @@ function useLensInteraction(sectionRef: RefObject<HTMLElement | null>, enabled: 
         el.removeEventListener('pointerenter', onMove)
         el.removeEventListener('pointermove', onMove)
         el.removeEventListener('pointerleave', onLeave)
-        el.style.removeProperty('--lens-x')
-        el.style.removeProperty('--lens-y')
+        el.style.removeProperty('--lens-xn')
+        el.style.removeProperty('--lens-yn')
         el.style.removeProperty('--lens-scale')
       }
     },
     { scope: sectionRef, dependencies: [enabled], revertOnUpdate: true },
   )
+}
+
+/**
+ * Organic lens edge: draws the noise mask once (when the browser is idle) and hands it to CSS.
+ * Without mask-image support data-mask is never set and the circle clip-path stays.
+ */
+function useLensMask(sectionRef: RefObject<HTMLElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!enabled || !el || !supportsMaskImage()) return
+    const cancel = whenIdle(() => {
+      try {
+        el.style.setProperty('--lens-mask', `url("${getLensMaskUrl()}")`)
+        el.dataset.mask = ''
+      } catch {
+        // No 2D canvas: keep the clip-path.
+      }
+    })
+    return () => {
+      cancel()
+      delete el.dataset.mask
+      el.style.removeProperty('--lens-mask')
+    }
+  }, [sectionRef, enabled])
+}
+
+/** Marks the hero data-offscreen while it is out of view, which pauses the CSS breathing. */
+function useOffscreenFlag(sectionRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) delete el.dataset.offscreen
+      else el.dataset.offscreen = ''
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [sectionRef])
+}
+
+type ParticleMode = 'webgl' | 'images'
+
+function canUseWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas')
+    const gl = c.getContext('webgl2') ?? c.getContext('webgl')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !!gl
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Three.js particles. `three` is imported only after the page has loaded and the browser is idle,
+ * so it never competes with the hero images. Any failure falls back to the particle images.
+ */
+function useHeroParticles(
+  sectionRef: RefObject<HTMLElement | null>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  enabled: boolean,
+  reveal: RevealState,
+  onFail: () => void,
+) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const host = sectionRef.current
+    const canvas = canvasRef.current
+    if (!enabled || !host || !canvas) return
+    let instance: { destroy: () => void } | null = null
+    let disposed = false
+    const cancel = afterLoadIdle(() => {
+      import('../lib/heroParticles.ts')
+        .then(({ createHeroParticles }) => {
+          if (disposed) return
+          instance = createHeroParticles({ canvas, host, getReveal: () => reveal })
+          setReady(true)
+        })
+        .catch(() => {
+          if (!disposed) onFail()
+        })
+    })
+    return () => {
+      disposed = true
+      cancel()
+      instance?.destroy()
+      setReady(false)
+    }
+  }, [sectionRef, canvasRef, enabled, reveal, onFail])
+  return ready
+}
+
+/** Run when the browser is idle (falls back to a short timeout). Returns a cancel function. */
+function whenIdle(fn: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(fn, { timeout: 1500 })
+    return () => window.cancelIdleCallback(id)
+  }
+  const id = window.setTimeout(fn, 200)
+  return () => window.clearTimeout(id)
+}
+
+/** Run after the window load event, then when idle. Returns a cancel function. */
+function afterLoadIdle(fn: () => void): () => void {
+  let cancelIdle = () => {}
+  const start = () => {
+    cancelIdle = whenIdle(fn)
+  }
+  if (document.readyState === 'complete') {
+    start()
+    return () => cancelIdle()
+  }
+  window.addEventListener('load', start, { once: true })
+  return () => {
+    window.removeEventListener('load', start)
+    cancelIdle()
+  }
 }
 
 interface LayerProps {
@@ -133,10 +261,25 @@ interface LayerProps {
 }
 
 /**
- * One full-bleed image layer. The image is scaled to 106% (inset −3%) so the Stage 5 parallax never
- * shows an edge; `data-depth` is the hook that parallax will use.
+ * One full-bleed image layer. The image is scaled to 106% (inset −3%) so the parallax never
+ * shows an edge; `data-depth` is the hook the parallax uses.
+ * Lens layers get an extra counter wrapper: the outer one carries the clip or noise mask and its
+ * breathing transform, the inner one undoes that transform so the photograph stays still.
  */
 function Layer({ src, lens, eager, priority, blend, className, depth }: LayerProps) {
+  const img = (
+    <img
+      src={src}
+      alt=""
+      width={IMG_W}
+      height={IMG_H}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'auto'}
+      data-depth={depth}
+      className="absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover"
+    />
+  )
   return (
     // The blend sits on the wrapper: its clip-path / opacity start a new group, so a blend on the <img>
     // would only mix with the empty wrapper and paint the sheet's black ground opaque.
@@ -144,17 +287,7 @@ function Layer({ src, lens, eager, priority, blend, className, depth }: LayerPro
       aria-hidden="true"
       className={cn('pointer-events-none absolute inset-0', lens && 'hero-lens-clip', blend && 'mix-blend-screen', className)}
     >
-      <img
-        src={src}
-        alt=""
-        width={IMG_W}
-        height={IMG_H}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        fetchPriority={priority ? 'high' : 'auto'}
-        data-depth={depth}
-        className="absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover"
-      />
+      {lens ? <div className="hero-lens-counter absolute inset-0">{img}</div> : img}
     </div>
   )
 }
@@ -170,13 +303,39 @@ export default function ForestHero() {
   // Reset to the right default when the motion preference flips.
   useEffect(() => setSplit(reducedMotion ? SPLIT_DEFAULT_REDUCED : SPLIT_DEFAULT), [reducedMotion])
 
-  useLensInteraction(sectionRef, mode === 'lens')
+  // One mutable object the particle shader reads every frame (no React re-renders involved).
+  const [reveal] = useState<RevealState>(() => ({
+    mode,
+    lensX: LENS_REST.x,
+    lensY: LENS_REST.y,
+    lensScale: LENS_REST.scale,
+    splitX: 100 - split,
+  }))
+  reveal.mode = mode
+  reveal.splitX = 100 - split
+  if (mode !== 'lens') {
+    reveal.lensX = LENS_REST.x
+    reveal.lensY = LENS_REST.y
+    reveal.lensScale = LENS_REST.scale
+  }
+
+  useLensInteraction(sectionRef, mode === 'lens', reveal)
+  useLensMask(sectionRef, mode === 'lens')
+  useOffscreenFlag(sectionRef)
+
+  // WebGL particles unless motion is reduced or WebGL is missing; otherwise the particle images.
+  const [webglOk, setWebglOk] = useState(canUseWebGL)
+  const particleMode: ParticleMode = !reducedMotion && webglOk ? 'webgl' : 'images'
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const onParticlesFail = useCallback(() => setWebglOk(false), [])
+  const particlesReady = useHeroParticles(sectionRef, canvasRef, particleMode === 'webgl', reveal, onParticlesFail)
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="forest-hero-title"
       data-mode={mode}
+      data-particles={particleMode}
       style={{ '--split': `${100 - split}%` } as CSSProperties}
       className="hero-lens-scope relative isolate h-svh min-h-[720px] overflow-hidden bg-charcoal text-ash-light"
     >
@@ -209,9 +368,22 @@ export default function ForestHero() {
       <Layer src={burntFg} depth="fg" eager />
       <Layer src={regrownFg} depth="fg" eager lens />
 
-      {/* 9–10: particles — ash everywhere, pollen only inside the lens */}
-      <Layer src={particlesAsh} depth="particles" blend className="opacity-80" />
-      <Layer src={particlesPollen} depth="particles" blend lens />
+      {/* 9–10: particles — ash and embers in the burnt area, pollen where it has regrown */}
+      {particleMode === 'webgl' ? (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700',
+            particlesReady ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      ) : (
+        <>
+          <Layer src={particlesAsh} depth="particles" blend className="opacity-80" />
+          <Layer src={particlesPollen} depth="particles" blend lens />
+        </>
+      )}
 
       {mode === 'lens' ? (
         /* Lens ring and tag, same centre and radius as the clip */
@@ -240,8 +412,8 @@ export default function ForestHero() {
         <div className="relative mx-auto h-full w-full max-w-[86rem] px-4 md:max-w-[90rem] md:px-12">
           <p className="type-body absolute top-[53%] max-w-[25rem] pr-4 text-ash-light md:top-[65%]">
             <span aria-hidden="true" className="mr-2 inline-block size-1.5 -translate-y-0.5 rounded-full bg-ember align-middle" />
-            Plants for your room, saplings for a burnt slope. Every order funds a square metre of replanting — move the lens
-            to see where it goes.
+            Plants for your room, saplings for a burnt slope. Every order funds a square metre of replanting —{' '}
+            {mode === 'lens' ? 'move the lens' : 'drag the line'} to see where it goes.
           </p>
 
           <PlotPanel />
