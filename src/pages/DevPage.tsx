@@ -10,7 +10,7 @@ import burntBg from '../assets/images/hero/forest-burnt-bg.webp'
 /** Temporary primitives sheet (Stage 2). Dev builds only; remove once the real pages exist. */
 export default function DevPage() {
   return (
-    <main>
+    <div>
       <Ground tone="light" />
       <Ground tone="dark" />
       <section className="bg-charcoal py-16 text-ash-light">
@@ -47,7 +47,7 @@ export default function DevPage() {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   )
 }
 

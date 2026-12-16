@@ -7,9 +7,10 @@ type ContainerProps<T extends ElementType> = {
 
 /**
  * Page column: content capped at 1344px and centred, 48px side padding (16px below 768).
- * content-box sizing so the cap applies to the content, not the padding: at 1920 the gutters grow.
+ * Full width with the padding folded into max-width, so it never shrinks to fit inside flex or grid
+ * parents; at 1920 the gutters grow.
  */
 export default function Container<T extends ElementType = 'div'>({ as, className, ...rest }: ContainerProps<T>) {
   const Tag: ElementType = as ?? 'div'
-  return <Tag className={cn('mx-auto box-content max-w-[84rem] px-4 md:px-12', className)} {...rest} />
+  return <Tag className={cn('mx-auto w-full max-w-[86rem] px-4 md:max-w-[90rem] md:px-12', className)} {...rest} />
 }

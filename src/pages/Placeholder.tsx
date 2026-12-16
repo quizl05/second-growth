@@ -1,12 +1,31 @@
 import type { ReactNode } from 'react'
+import { cn } from '../lib/cn.ts'
+
+interface PlaceholderProps {
+  route: string
+  title: string
+  /** light = mist, dark = charcoal (/plant), photo = mid-grey stand-in for photography until the real scenes land */
+  tone?: 'light' | 'dark' | 'photo'
+  /** Leave room for the floating header, which overlaps the page. */
+  underFloatingHeader?: boolean
+  children?: ReactNode
+}
 
 /** Temporary stand-in for pages that are built in later stages. */
-export default function Placeholder({ route, title, children }: { route: string; title: string; children?: ReactNode }) {
+export default function Placeholder({ route, title, tone = 'light', underFloatingHeader = false, children }: PlaceholderProps) {
   return (
-    <main className="min-h-screen p-8">
-      <p className="font-mono text-xs uppercase tracking-wider text-moss">{route}</p>
-      <h1 className="font-display text-4xl font-light">{title}</h1>
+    <div
+      className={cn(
+        'min-h-[calc(100dvh-4.5rem)] px-4 pb-8 md:px-12',
+        underFloatingHeader ? 'min-h-dvh pt-28' : 'pt-8',
+        tone === 'dark' && 'bg-charcoal text-ash-light',
+        tone === 'light' && 'bg-mist text-charcoal',
+        tone === 'photo' && 'bg-ash text-charcoal',
+      )}
+    >
+      <p className={cn('type-mono', tone === 'dark' ? 'text-on-dark-muted' : 'text-soot')}>{route}</p>
+      <h1 className="type-h2 mt-2">{title}</h1>
       {children}
-    </main>
+    </div>
   )
 }
