@@ -1,10 +1,16 @@
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import HudPanel from '../components/HudPanel.tsx'
 import Hairline from '../components/Hairline.tsx'
 import MonoLabel from '../components/MonoLabel.tsx'
 import PillButton from '../components/PillButton.tsx'
+import { useFinePointer, usePrefersReducedMotion } from '../hooks/useMediaQuery.ts'
 import { getPlot, plotProgress, pricePerTree } from '../lib/content.ts'
 import { cn } from '../lib/cn.ts'
+
+gsap.registerPlugin(useGSAP)
 
 import burntBg from '../assets/images/hero/forest-burnt-bg.webp'
 import burntMid from '../assets/images/hero/forest-burnt-mid.webp'
@@ -21,6 +27,98 @@ const IMG_H = 1530
 
 const plot = getPlot('SG-07')!
 const fmt = (n: number) => n.toLocaleString('en-US')
+
+/** Where the lens rests (percent of the hero) and how big it is at rest, before the pointer enters. */
+const LENS_REST = { x: 63, y: 56, scale: 0.85 }
+/** Max parallax travel in px per depth; vertical travel is 60% of horizontal. Layers move against the cursor. */
+const PARALLAX = { bg: 6, mid: 14, fg: 30 } as const
+const PARALLAX_Y = 0.6
+/** Split slider defaults: share of the frame showing the regrown slope. */
+const SPLIT_DEFAULT = 55
+const SPLIT_DEFAULT_REDUCED = 50
+
+/**
+ * lens  — mouse / trackpad with motion allowed: circular lens follows the cursor, layers parallax.
+ * split — touch, or reduced motion: vertical split driven by a range input; nothing moves on its own.
+ */
+type RevealMode = 'lens' | 'split'
+
+/**
+ * Lens + parallax for pointer devices. Tweens run only while the pointer is over the hero
+ * (plus the short ease back to rest on leave); nothing is scheduled when it is elsewhere.
+ */
+function useLensInteraction(sectionRef: RefObject<HTMLElement | null>, enabled: boolean) {
+  useGSAP(
+    () => {
+      const el = sectionRef.current
+      if (!enabled || !el) return
+
+      // Tween a plain object and write the CSS variables from it: avoids GSAP parsing custom-property units.
+      const lens = { x: LENS_REST.x, y: LENS_REST.y, scale: LENS_REST.scale }
+      const render = () => {
+        el.style.setProperty('--lens-x', `${lens.x}%`)
+        el.style.setProperty('--lens-y', `${lens.y}%`)
+        el.style.setProperty('--lens-scale', String(lens.scale))
+      }
+      render()
+
+      const trail = { duration: 0.6, ease: 'power3.out', onUpdate: render }
+      const toX = gsap.quickTo(lens, 'x', trail)
+      const toY = gsap.quickTo(lens, 'y', trail)
+      const toScale = gsap.quickTo(lens, 'scale', { duration: 0.5, ease: 'power3.out', onUpdate: render })
+
+      // Burnt and regrown images of the same depth share one tween, so they never drift apart.
+      const movers = (Object.keys(PARALLAX) as Array<keyof typeof PARALLAX>).map((depth) => {
+        const imgs = el.querySelectorAll<HTMLImageElement>(`img[data-depth="${depth}"]`)
+        const opts = { duration: 0.8, ease: 'power3.out' }
+        return { max: PARALLAX[depth], x: gsap.quickTo(imgs, 'x', opts), y: gsap.quickTo(imgs, 'y', opts) }
+      })
+
+      let inside = false
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return
+        if (!inside) {
+          inside = true
+          toScale(1)
+        }
+        const r = el.getBoundingClientRect()
+        const px = (e.clientX - r.left) / r.width
+        const py = (e.clientY - r.top) / r.height
+        toX(px * 100)
+        toY(py * 100)
+        const nx = px * 2 - 1
+        const ny = py * 2 - 1
+        for (const m of movers) {
+          m.x(-nx * m.max)
+          m.y(-ny * m.max * PARALLAX_Y)
+        }
+      }
+      const onLeave = () => {
+        inside = false
+        toX(LENS_REST.x)
+        toY(LENS_REST.y)
+        toScale(LENS_REST.scale)
+        for (const m of movers) {
+          m.x(0)
+          m.y(0)
+        }
+      }
+
+      el.addEventListener('pointerenter', onMove)
+      el.addEventListener('pointermove', onMove)
+      el.addEventListener('pointerleave', onLeave)
+      return () => {
+        el.removeEventListener('pointerenter', onMove)
+        el.removeEventListener('pointermove', onMove)
+        el.removeEventListener('pointerleave', onLeave)
+        el.style.removeProperty('--lens-x')
+        el.style.removeProperty('--lens-y')
+        el.style.removeProperty('--lens-scale')
+      }
+    },
+    { scope: sectionRef, dependencies: [enabled], revertOnUpdate: true },
+  )
+}
 
 interface LayerProps {
   src: string
@@ -61,15 +159,31 @@ function Layer({ src, lens, eager, priority, blend, className, depth }: LayerPro
   )
 }
 
-/** Forest hero, static (Stage 4). Burnt scene with the regrown scene inside a fixed lens. */
+/** Forest hero: burnt scene, regrown scene revealed by a cursor lens (pointer) or a split slider (touch). */
 export default function ForestHero() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const finePointer = useFinePointer()
+  const reducedMotion = usePrefersReducedMotion()
+  const mode: RevealMode = finePointer && !reducedMotion ? 'lens' : 'split'
+
+  const [split, setSplit] = useState(reducedMotion ? SPLIT_DEFAULT_REDUCED : SPLIT_DEFAULT)
+  // Reset to the right default when the motion preference flips.
+  useEffect(() => setSplit(reducedMotion ? SPLIT_DEFAULT_REDUCED : SPLIT_DEFAULT), [reducedMotion])
+
+  useLensInteraction(sectionRef, mode === 'lens')
+
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="forest-hero-title"
+      data-mode={mode}
+      style={{ '--split': `${100 - split}%` } as CSSProperties}
       className="hero-lens-scope relative isolate h-svh min-h-[720px] overflow-hidden bg-charcoal text-ash-light"
     >
       <p className="sr-only">
-        A burnt forest slope. Inside a circular lens, the same slope regrown as it should look by {plot.canopyBy}.
+        {mode === 'lens'
+          ? `A burnt forest slope. Inside a circular lens that follows the pointer, the same slope regrown as it should look by ${plot.canopyBy}.`
+          : `A burnt forest slope. To the right of a dividing line, the same slope regrown as it should look by ${plot.canopyBy}.`}
       </p>
 
       {/* 1–4: backgrounds and mids, burnt base with regrown clipped above each */}
@@ -99,15 +213,27 @@ export default function ForestHero() {
       <Layer src={particlesAsh} depth="particles" blend className="opacity-80" />
       <Layer src={particlesPollen} depth="particles" blend lens />
 
-      {/* Lens ring and tag, same centre and radius as the clip */}
-      <div aria-hidden="true" className="hero-lens-ring pointer-events-none absolute rounded-full border border-lichen">
-        <MonoLabel
-          size="xs"
-          className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[2px] bg-lichen px-1.5 py-0.5 whitespace-nowrap text-fern"
-        >
-          This slope · {plot.canopyBy}
-        </MonoLabel>
-      </div>
+      {mode === 'lens' ? (
+        /* Lens ring and tag, same centre and radius as the clip */
+        <div aria-hidden="true" className="hero-lens-ring pointer-events-none absolute rounded-full border border-lichen">
+          <MonoLabel
+            size="xs"
+            className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-lichen px-1.5 py-0.5 whitespace-nowrap text-fern"
+          >
+            This slope · {plot.canopyBy}
+          </MonoLabel>
+        </div>
+      ) : (
+        /* Split line and tag, at the same --split as the clip */
+        <div aria-hidden="true" className="hero-split-line pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-lichen">
+          <MonoLabel
+            size="xs"
+            className="absolute top-[30%] left-1/2 -translate-x-1/2 rounded-xs bg-lichen px-1.5 py-0.5 whitespace-nowrap text-fern"
+          >
+            {plot.canopyBy} →
+          </MonoLabel>
+        </div>
+      )}
 
       {/* Top UI layer: body copy, HUD panels, footer line */}
       <div className="pointer-events-none absolute inset-0">
@@ -121,7 +247,11 @@ export default function ForestHero() {
           <PlotPanel />
 
           <HudPanel className="pointer-events-auto absolute inset-x-4 bottom-4 md:inset-x-auto md:right-12 md:bottom-12 md:w-[22.5rem]">
-            <p className="type-small text-ash-light">Your cursor is the lens. Inside it: this slope once the saplings take.</p>
+            {mode === 'lens' ? (
+              <p className="type-small text-ash-light">Your cursor is the lens. Inside it: this slope once the saplings take.</p>
+            ) : (
+              <SplitControl value={split} onChange={setSplit} />
+            )}
             <PillButton variant="lichen" arrow to="/plant" className="mt-4 w-full justify-between">
               Plant a tree · from €{pricePerTree}
             </PillButton>
@@ -131,7 +261,7 @@ export default function ForestHero() {
           <div className="absolute bottom-10 hidden items-center gap-10 text-ash-light [text-shadow:0_1px_10px_var(--color-charcoal)] lg:flex">
             <MonoLabel size="xs">{plot.coords}</MonoLabel>
             <MonoLabel size="xs">Field station 07</MonoLabel>
-            <Link to="/shop" className="pointer-events-auto rounded-[2px] transition-colors duration-200 hover:text-mist">
+            <Link to="/shop" className="pointer-events-auto rounded-xs transition-colors duration-200 hover:text-mist">
               <MonoLabel size="xs">
                 Scroll to shop <span aria-hidden="true">↓</span>
               </MonoLabel>
@@ -140,6 +270,38 @@ export default function ForestHero() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Touch / reduced-motion control: the share of the frame showing the regrown slope. */
+function SplitControl({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const id = useId()
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-lichen">
+        <MonoLabel size="xs">
+          Plot {plot.id} · {plot.name}
+        </MonoLabel>
+        <MonoLabel size="xs" className="text-ash-light">
+          {fmt(plot.planted)} / {fmt(plot.target)}
+        </MonoLabel>
+      </div>
+      <label htmlFor={id} className="type-small mt-2 block text-ash-light">
+        Drag to see this slope in {plot.canopyBy}
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-valuetext={`${value}% of the slope shown as it will look in ${plot.canopyBy}`}
+        style={{ '--fill': `${value}%` } as CSSProperties}
+        className="hero-range mt-2"
+      />
+    </div>
   )
 }
 

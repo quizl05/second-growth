@@ -251,15 +251,73 @@
 }
 
 /*
-  Forest hero lens. --lens is the one shared clip for every regrown layer and the pollen.
-  It is built from --lens-x / --lens-y / --lens-r so the lichen ring can follow the same values:
-  Stage 5 moves the lens by setting those three on the hero section.
+  Forest hero reveal. --lens is the one shared clip for every regrown layer and the pollen.
+  - lens mode (mouse): a circle built from --lens-x / --lens-y / --lens-r, so the lichen ring follows the
+    same values. ForestHero tweens --lens-x, --lens-y and --lens-scale inline.
+  - split mode (touch, reduced motion; data-mode="split"): regrown to the right of --split.
 */
 @utility hero-lens-scope {
   --lens-x: 63%;
   --lens-y: 56%;
-  --lens-r: clamp(140px, 19vw, 250px);
+  --lens-base: 200px;
+  --lens-scale: 1;
+  --lens-r: calc(var(--lens-base) * var(--lens-scale));
+  --split: 45%;
   --lens: circle(var(--lens-r) at var(--lens-x) var(--lens-y));
+
+  @media (width >= 80rem) {
+    --lens-base: 250px;
+  }
+  &[data-mode='split'] {
+    --lens: inset(0 0 0 var(--split));
+  }
+}
+@utility hero-split-line {
+  left: var(--split);
+}
+
+/* Split slider: thin hairline track, lichen fill up to the thumb (--fill), lichen thumb. */
+@utility hero-range {
+  --fill: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+
+  &::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--color-lichen) var(--fill), var(--color-hairline-dark) var(--fill));
+  }
+  &::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--color-lichen) var(--fill), var(--color-hairline-dark) var(--fill));
+  }
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: calc(-0.5rem + 1px);
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-lichen);
+  }
+  &::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-lichen);
+  }
+  &:focus-visible {
+    outline-offset: 4px;
+    box-shadow: none;
+  }
 }
 @utility hero-lens-clip {
   clip-path: var(--lens);
