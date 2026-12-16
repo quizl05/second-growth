@@ -58,7 +58,7 @@ Slugs: monstera, scots-pine, silver-birch, rowan, english-oak, norway-spruce, la
 - [x] 1. Project setup (Vite, deps, fonts, Tailwind tokens, routes, folders, assets and content in place)
 - [x] 2. Base layout: type scale, global styles, primitives (Container, PillButton, MonoLabel, HudPanel, Hairline)
 - [x] 3. Header + nav + cart pill (static), mobile menu
-- [ ] 4. Forest hero static: both layer stacks, headline between layers, HUD panels
+- [x] 4. Forest hero static: both layer stacks, headline between layers, HUD panels
 - [ ] 5. Hero interaction: cursor lens (clip-path) + layered parallax (gsap quickTo); touch = drag slider
 - [ ] 6. Hero upgrade: Three.js reveal shader (soft noisy lens edge) + ash/pollen particles; CSS fallback kept
 - [ ] 7. Catalog page from plants.json with working filters

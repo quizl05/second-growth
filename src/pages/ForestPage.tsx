@@ -1,5 +1,5 @@
-import Placeholder from './Placeholder.tsx'
+import ForestHero from '../sections/ForestHero.tsx'
 
 export default function ForestPage() {
-  return <Placeholder route="/" title="Forest" tone="photo" underFloatingHeader />
+  return <ForestHero />
 }

@@ -2,6 +2,7 @@
 /* critique: the system is given; this file only makes it consistent — one ring, one glass, one scale, fluid 390→1440 */
 /* waive 54/67: mono uppercase tracked labels are the brand's HUD voice, specified in CLAUDE.md and the frames */
 /* waive 63: middle-dot data strings (coords, "BARE-ROOT · 30 CM · 1 TREE") come from the frames and content JSON */
+/* waive 19: the em dash in the hero body is concept copy, "use as written" (docs/concept.md) */
 /* dismissed 26b: :active and :disabled live in PillButton as Tailwind variants, which the linter does not parse */
 @import 'tailwindcss';
 
@@ -247,4 +248,34 @@
     -webkit-backdrop-filter: blur(var(--glass-blur));
     backdrop-filter: blur(var(--glass-blur));
   }
+}
+
+/*
+  Forest hero lens. --lens is the one shared clip for every regrown layer and the pollen.
+  It is built from --lens-x / --lens-y / --lens-r so the lichen ring can follow the same values:
+  Stage 5 moves the lens by setting those three on the hero section.
+*/
+@utility hero-lens-scope {
+  --lens-x: 63%;
+  --lens-y: 56%;
+  --lens-r: clamp(140px, 19vw, 250px);
+  --lens: circle(var(--lens-r) at var(--lens-x) var(--lens-y));
+}
+@utility hero-lens-clip {
+  clip-path: var(--lens);
+}
+@utility hero-lens-ring {
+  left: var(--lens-x);
+  top: var(--lens-y);
+  width: calc(var(--lens-r) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+/* Left scrim behind the headline: charcoal 62% fading to nothing at 70% of the width. */
+@utility hero-scrim {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-charcoal) 62%, transparent) 0%,
+    transparent 70%
+  );
 }
