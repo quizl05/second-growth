@@ -1,0 +1,22 @@
+{
+  "_note": "Concept data. Plots, coordinates and counts are fictional. Aerial images: src/assets/images/plots/plot-sg07-{burnt,regrown}.webp (reused for every plot in the concept).",
+  "pricePerTree": 4,
+  "amounts": [4, 20, 60, 120],
+  "plots": [
+    {"id": "SG-07", "name": "Lakeside slope", "status": "replanting", "planted": 3118, "target": 9400, "areaHa": 4.2, "canopyBy": 2031, "coords": "61°24′N · 23°51′E", "species": ["Scots pine", "Silver birch", "Rowan"]},
+    {"id": "SG-11", "name": "Old firebreak", "status": "burnt", "planted": 0, "target": 6200, "areaHa": 2.8, "canopyBy": 2033, "coords": "61°22′N · 23°47′E", "species": ["Scots pine", "Norway spruce"]},
+    {"id": "SG-14", "name": "North hollow", "status": "replanting", "planted": 4270, "target": 7000, "areaHa": 3.1, "canopyBy": 2030, "coords": "61°27′N · 23°55′E", "species": ["Norway spruce", "Silver birch"]},
+    {"id": "SG-03", "name": "Ridge line", "status": "regrown", "planted": 5100, "target": 5100, "areaHa": 2.3, "canopyBy": 2028, "coords": "61°25′N · 23°44′E", "species": ["Scots pine", "Silver birch", "English oak"]}
+  ],
+  "myForest": {
+    "owner": "Nikita D.", "plot": "SG-07", "trees": 17, "m2": 5, "species": "12 pine · 5 birch",
+    "certificate": "SG07-3119", "issued": "16 DEC 2026",
+    "sensors": {"soilMoisture": "41%", "survival": "92%", "nextCheck": "MAY 2027"},
+    "stages": [
+      {"label": "Burnt", "date": "DEC 2026"},
+      {"label": "Saplings in", "date": "APR 2027", "current": true},
+      {"label": "Thicket", "date": "2029"},
+      {"label": "Canopy", "date": "2031"}
+    ]
+  }
+}

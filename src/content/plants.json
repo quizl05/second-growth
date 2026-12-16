@@ -1,0 +1,90 @@
+{
+  "_note": "Concept data. Brand, prices and figures are fictional; payments are demo only. Images live in src/assets/images/catalog/{studio,forest}/<slug>.webp",
+  "plants": [
+    {
+      "slug": "monstera", "no": "01", "category": "houseplants",
+      "name": ["Monstera", "deliciosa"], "featured": true,
+      "studio": "studio/monstera-cutout.webp", "forest": "forest/monstera.webp",
+      "blurb": "A forgiving climber with split leaves that open wider as it grows. Ships in a grey terracotta pot, rooted for at least eight weeks.",
+      "card": "60 cm · bright, indirect light",
+      "sizes": [{"label": "40 cm", "price": 34, "trees": 2}, {"label": "60 cm", "price": 58, "trees": 3}, {"label": "90 cm", "price": 96, "trees": 5}],
+      "care": {"light": [3, "Bright, indirect"], "water": [2, "Every 7–10 days"], "humidity": [4, "60% and up"]},
+      "extra": ["PETS", "Keep away from cats and dogs"]
+    },
+    {
+      "slug": "scots-pine", "no": "02", "category": "saplings",
+      "name": ["Scots", "pine"],
+      "studio": "studio/scots-pine.webp", "forest": "forest/scots-pine.webp",
+      "blurb": "The backbone of plot SG-07. Bare-root, wrapped in burlap, ready to go into cold soil from October to April.",
+      "card": "BARE-ROOT · 30 CM · 1 TREE",
+      "sizes": [{"label": "20 cm", "price": 4, "trees": 1}, {"label": "30 cm", "price": 6, "trees": 1}, {"label": "3-pack", "price": 15, "trees": 3}],
+      "care": {"light": [5, "Full sun"], "water": [2, "Only while rooting"], "humidity": [1, "Any"]},
+      "extra": ["HARDY TO", "−40 °C"]
+    },
+    {
+      "slug": "silver-birch", "no": "03", "category": "saplings",
+      "name": ["Silver", "birch"],
+      "studio": "studio/silver-birch.webp", "forest": "forest/silver-birch.webp",
+      "blurb": "A pioneer that is first back after a fire. Ships dormant and bare-root; leaves open in spring.",
+      "card": "BARE-ROOT · 40 CM · 1 TREE",
+      "sizes": [{"label": "30 cm", "price": 5, "trees": 1}, {"label": "40 cm", "price": 6, "trees": 1}, {"label": "3-pack", "price": 15, "trees": 3}],
+      "care": {"light": [5, "Full sun"], "water": [3, "Weekly in year one"], "humidity": [2, "Any"]},
+      "extra": ["HARDY TO", "−40 °C"]
+    },
+    {
+      "slug": "rowan", "no": "04", "category": "saplings",
+      "name": ["Rowan", "sapling"],
+      "studio": "studio/rowan.webp", "forest": "forest/rowan.webp",
+      "blurb": "Berries for birds by year four, which bring in seeds of everything else. Bare-root, burlap-wrapped.",
+      "card": "BARE-ROOT · 35 CM · 1 TREE",
+      "sizes": [{"label": "30 cm", "price": 6, "trees": 1}, {"label": "35 cm", "price": 7, "trees": 1}, {"label": "3-pack", "price": 18, "trees": 3}],
+      "care": {"light": [4, "Sun to part shade"], "water": [3, "Weekly in year one"], "humidity": [2, "Any"]},
+      "extra": ["HARDY TO", "−35 °C"]
+    },
+    {
+      "slug": "english-oak", "no": "05", "category": "saplings",
+      "name": ["English", "oak"],
+      "studio": "studio/english-oak.webp", "forest": "forest/english-oak.webp",
+      "blurb": "Slow, deep-rooted and long-lived. Planted on the lower, wetter edge of the slope.",
+      "card": "BARE-ROOT · 45 CM · 1 TREE",
+      "sizes": [{"label": "35 cm", "price": 7, "trees": 1}, {"label": "45 cm", "price": 9, "trees": 1}, {"label": "3-pack", "price": 24, "trees": 3}],
+      "care": {"light": [4, "Sun to part shade"], "water": [3, "Weekly in year one"], "humidity": [2, "Any"]},
+      "extra": ["HARDY TO", "−30 °C"]
+    },
+    {
+      "slug": "norway-spruce", "no": "06", "category": "saplings",
+      "name": ["Norway", "spruce"],
+      "studio": "studio/norway-spruce.webp", "forest": "forest/norway-spruce.webp",
+      "blurb": "A plug-grown seedling for the shaded north side, where the soil holds water longest.",
+      "card": "PLUG · 20 CM · 1 TREE",
+      "sizes": [{"label": "15 cm", "price": 4, "trees": 1}, {"label": "20 cm", "price": 5, "trees": 1}, {"label": "3-pack", "price": 13, "trees": 3}],
+      "care": {"light": [3, "Part shade"], "water": [3, "Keep moist"], "humidity": [3, "Medium"]},
+      "extra": ["HARDY TO", "−40 °C"]
+    },
+    {
+      "slug": "lady-fern", "no": "07", "category": "moss-ferns",
+      "name": ["Lady", "fern"],
+      "studio": "studio/lady-fern.webp", "forest": "forest/lady-fern.webp",
+      "blurb": "Soft fronds for a shaded corner indoors, or the cool ground under young trees.",
+      "card": "POTTED · 25 CM · 1 m²",
+      "sizes": [{"label": "15 cm", "price": 11, "m2": 1}, {"label": "25 cm", "price": 16, "m2": 1}, {"label": "40 cm", "price": 26, "m2": 2}],
+      "care": {"light": [2, "Shade"], "water": [4, "Keep the soil damp"], "humidity": [4, "50% and up"]},
+      "extra": ["PETS", "Safe"]
+    },
+    {
+      "slug": "moss-bowl", "no": "08", "category": "moss-ferns",
+      "name": ["Moss", "bowl"],
+      "studio": "studio/moss-bowl.webp", "forest": "forest/moss-bowl.webp",
+      "blurb": "Cushion moss in a stoneware bowl. Mist it twice a week and keep it out of direct sun.",
+      "card": "STONEWARE · 18 CM · 2 m²",
+      "sizes": [{"label": "14 cm", "price": 18, "m2": 1}, {"label": "18 cm", "price": 24, "m2": 2}, {"label": "24 cm", "price": 34, "m2": 3}],
+      "care": {"light": [2, "Low, indirect"], "water": [4, "Mist twice a week"], "humidity": [5, "High"]},
+      "extra": ["PETS", "Safe"]
+    }
+  ],
+  "categories": [
+    {"id": "saplings", "label": "Saplings"},
+    {"id": "houseplants", "label": "Houseplants"},
+    {"id": "moss-ferns", "label": "Moss & ferns"}
+  ]
+}

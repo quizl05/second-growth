@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens — mirror CLAUDE.md exactly. Don't add other greens.
+  Lichen is for dark grounds only (fails contrast on mist).
+*/
+@theme static {
+  /* Regrown */
+  --color-mist: #ebeae8;
+  --color-haze: #d2d5db;
+  --color-sage: #94a184;
+  --color-moss: #5a5a32;
+  --color-olive: #2e371e;
+  --color-fern: #1b1b0a;
+
+  /* Burnt */
+  --color-charcoal: #15120e;
+  --color-soot: #342f26;
+  --color-ash: #908e85;
+  --color-ash-light: #e9e4dd;
+  --color-ember: #e6622f;
+
+  /* Accent */
+  --color-lichen: #c9e265;
+
+  /* Text & lines */
+  --color-on-dark-muted: #b9b4aa;
+  --color-hairline: #cfcac1;
+  --color-hairline-dark: rgb(233 228 221 / 0.16);
+
+  /* Type */
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-mist);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
