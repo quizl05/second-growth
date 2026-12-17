@@ -8,7 +8,10 @@ import { pinSpots, type ForestSummary, type PlantedTree } from '../../lib/myFore
 import island from '../../assets/images/my-forest/island-regrown.webp'
 import burntAerial from '../../assets/images/plots/plot-sg07-burnt-960.webp'
 
-const COUNT_S = 1.4
+/** Count-up length (delay included, ≤ 1s); figures under COUNT_MIN just appear. */
+const COUNT_S = 0.85
+const COUNT_DELAY_S = 0.15
+const COUNT_MIN = 10
 
 /*
   Hero as the frame (05 My forest): the sky gradient fills the section; the island photo (16:9, never
@@ -20,19 +23,19 @@ const heroFrame = 'relative overflow-hidden my-forest-sky text-charcoal'
 const heroColumn = 'relative flex flex-col pt-24 pb-10 md:static md:h-full md:pt-[clamp(7.5rem,11vw,10rem)] md:pb-14'
 const headline = 'type-display-m md:text-[clamp(3.5rem,1.6rem+4.6vw,5.5rem)]'
 
-/** Counts up from 0 once, on load. Reduced motion: the figure as it is. */
+/** Counts up from 0 on load. Under 10, or with reduced motion: the figure as it is. */
 function CountUp({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const reduced = usePrefersReducedMotion()
   useLayoutEffect(() => {
     const el = ref.current
-    if (!el || reduced || value <= 0) return
+    if (!el || reduced || value < COUNT_MIN) return
     const proxy = { v: 0 }
     el.textContent = '0'
     const tween = gsap.to(proxy, {
       v: value,
       duration: COUNT_S,
-      delay: 0.15,
+      delay: COUNT_DELAY_S,
       ease: 'power2.out',
       onUpdate: () => void (el.textContent = String(Math.round(proxy.v))),
     })

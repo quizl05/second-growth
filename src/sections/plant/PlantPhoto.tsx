@@ -166,6 +166,8 @@ function ClearingStrip({ current }: { current: PlantSlug }) {
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
+        // Sideways gestures scroll the strip natively; vertical wheel still scrolls the page through Lenis.
+        data-lenis-prevent-horizontal
         className="relative flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {plants.map((p, i) => {

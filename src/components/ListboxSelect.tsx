@@ -174,6 +174,7 @@ export default function ListboxSelect<T extends string>({
           aria-labelledby={buttonId}
           aria-activedescendant={`${id}-opt-${active}`}
           onKeyDown={onListKeyDown}
+          data-lenis-prevent
           onBlur={(e) => {
             if (!rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false)
           }}

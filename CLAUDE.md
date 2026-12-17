@@ -66,7 +66,7 @@ Slugs: monstera, scots-pine, silver-birch, rowan, english-oak, norway-spruce, la
 - [x] 9. Cart: context + localStorage, drawer, trees meter, empty state
 - [x] 10. Plant a tree flow: 4 steps with state, plot cards, live aerial split, demo submit → My forest
 - [x] 11. My forest page
-- [ ] 12. Lenis smooth scroll + GSAP ScrollTrigger sync
+- [x] 12. Lenis smooth scroll + GSAP ScrollTrigger sync
 - [ ] 13. Page transitions + scroll reveals
 - [ ] 14. Mobile pass (390, 360, 768, landscape)
 - [ ] 15. Reduced motion + accessibility pass

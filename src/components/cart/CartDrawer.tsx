@@ -202,7 +202,7 @@ export default function CartDrawer() {
           ) : lines.length === 0 ? (
             <CartEmpty onNavigate={closeCart} />
           ) : (
-            <ul className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 pb-20 md:px-7">
+            <ul data-lenis-prevent className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 pb-20 md:px-7">
               {lines.map((line) => (
                 <CartLineItem key={`${line.slug}|${line.size}`} line={line} onRemove={onRemove} onNavigate={closeCart} />
               ))}

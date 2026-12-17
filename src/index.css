@@ -6,6 +6,8 @@
 /* dismissed 26b: :active and :disabled live in PillButton as Tailwind variants, which the linter does not parse */
 /* dismissed 58 (/shop): the catalog intro is concept copy, "use as written" (docs/concept.md) */
 @import 'tailwindcss';
+/* Lenis: html.lenis height, lenis-stopped clip, overscroll containment on [data-lenis-prevent]. */
+@import 'lenis/dist/lenis.css';
 
 /*
   Design tokens — mirror CLAUDE.md exactly. Don't add other greens.

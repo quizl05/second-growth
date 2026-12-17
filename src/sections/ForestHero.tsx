@@ -86,15 +86,21 @@ function useLensInteraction(
       })
 
       let inside = false
-      const onMove = (e: PointerEvent) => {
-        if (e.pointerType === 'touch') return
+      // Last pointer position in viewport coordinates. Scrolling (native or Lenis) moves the hero under a
+      // still cursor, so on scroll the same point is measured again against the hero's new rect.
+      let last: { x: number; y: number } | null = null
+      const track = (clientX: number, clientY: number) => {
+        const r = el.getBoundingClientRect()
+        const px = (clientX - r.left) / r.width
+        const py = (clientY - r.top) / r.height
+        if (px < 0 || px > 1 || py < 0 || py > 1) {
+          onLeave()
+          return
+        }
         if (!inside) {
           inside = true
           toScale(1)
         }
-        const r = el.getBoundingClientRect()
-        const px = (e.clientX - r.left) / r.width
-        const py = (e.clientY - r.top) / r.height
         toX(px * 100)
         toY(py * 100)
         const nx = px * 2 - 1
@@ -104,7 +110,16 @@ function useLensInteraction(
           m.y(-ny * m.max * PARALLAX_Y)
         }
       }
-      const onLeave = () => {
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return
+        last = { x: e.clientX, y: e.clientY }
+        track(e.clientX, e.clientY)
+      }
+      const onScroll = () => {
+        if (last) track(last.x, last.y)
+      }
+      function onLeave() {
+        if (!inside) return
         inside = false
         toX(LENS_REST.x)
         toY(LENS_REST.y)
@@ -114,14 +129,20 @@ function useLensInteraction(
           m.y(0)
         }
       }
+      const onPointerLeave = () => {
+        last = null
+        onLeave()
+      }
 
       el.addEventListener('pointerenter', onMove)
       el.addEventListener('pointermove', onMove)
-      el.addEventListener('pointerleave', onLeave)
+      el.addEventListener('pointerleave', onPointerLeave)
+      window.addEventListener('scroll', onScroll, { passive: true })
       return () => {
+        window.removeEventListener('scroll', onScroll)
         el.removeEventListener('pointerenter', onMove)
         el.removeEventListener('pointermove', onMove)
-        el.removeEventListener('pointerleave', onLeave)
+        el.removeEventListener('pointerleave', onPointerLeave)
         el.style.removeProperty('--lens-xn')
         el.style.removeProperty('--lens-yn')
         el.style.removeProperty('--lens-scale')

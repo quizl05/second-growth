@@ -56,6 +56,7 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
+      data-lenis-prevent
       className="animate-fade-in fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-charcoal text-ash-light"
     >
       <Container className="flex items-center justify-between pt-4">

@@ -28,7 +28,7 @@ export default function OrderHistory({ rows, onReset }: { rows: HistoryRow[]; on
         Order history
       </h2>
       {/* Scrolls sideways on phones; focusable so the keyboard can scroll it too. */}
-      <div tabIndex={0} role="region" aria-label="Orders" className="overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="Orders" data-lenis-prevent-horizontal className="overflow-x-auto">
         <table className="w-full min-w-[36rem] border-collapse text-left type-mono">
           <thead className="text-moss">
             <tr className="border-b border-hairline">
