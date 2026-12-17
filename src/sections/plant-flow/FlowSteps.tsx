@@ -65,7 +65,7 @@ export function PlotStep({ draft, update, headingRef }: StepProps) {
       <StepHeading first="Pick a plot" second="to bring back." headingRef={headingRef} />
       <fieldset className="min-w-0">
         <legend className="sr-only">Plot</legend>
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <div className="@container/plots grid grid-cols-2 gap-3 md:gap-4">
           {plots.map((p) => {
             const pct = Math.round(plantedPercent(p))
             return (
@@ -89,14 +89,19 @@ export function PlotStep({ draft, update, headingRef }: StepProps) {
                   decoding="async"
                   className="absolute inset-0 size-full object-cover"
                 />
-                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-charcoal/72 px-3 py-2.5 md:flex-row md:items-baseline md:justify-between md:gap-2 md:px-4 md:py-3.5">
-                  <span className="min-w-0">
+                {/*
+                  Meta: id/status and name on the left, % on the right. Both blocks keep their natural width
+                  and wrap, so when the card is too narrow the % drops onto its own line instead of overlapping.
+                  Under ~300px a card (grid under 37rem) all four stack the same way.
+                */}
+                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-x-3 gap-y-1 bg-charcoal/72 @min-[37rem]/plots:flex-row @min-[37rem]/plots:flex-wrap @min-[37rem]/plots:items-start @min-[37rem]/plots:justify-between px-3 py-2.5 md:px-4 md:py-3.5">
+                  <span className="max-w-full">
                     <span className="block type-mono text-lichen">
                       {p.id} · {statusLabel(p)}
                     </span>
                     <span className="mt-0.5 block font-display text-lg leading-tight md:text-[1.375rem]">{p.name}</span>
                   </span>
-                  <span className="shrink-0 type-mono">{pct}% planted</span>
+                  <span className="max-w-full type-mono">{pct}% planted</span>
                 </span>
                 {/* Selected: lichen ring drawn over the photo. */}
                 <span

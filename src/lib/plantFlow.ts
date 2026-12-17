@@ -1,6 +1,5 @@
-import { donationAmounts, getPlot, myForest, plots, pricePerTree } from './content.ts'
+import { donationAmounts, getPlot, plots, pricePerTree } from './content.ts'
 import type { Plot } from './types.ts'
-import type { MyForestRecord } from '../state/myForestStore.ts'
 
 /*
   "Plant a tree" flow: 01 Plot · 02 Trees · 03 Certificate · 04 Review.
@@ -156,27 +155,7 @@ export const allPlots = plots
 
 /* ---------- certificate ---------- */
 
-const certPrefix = (plotId: string) => plotId.replace('-', '')
-
-function certNumber(cert: string | undefined, prefix: string): number | null {
-  if (!cert?.startsWith(`${prefix}-`)) return null
-  const n = Number(cert.slice(prefix.length + 1))
-  return Number.isFinite(n) ? n : null
-}
-
-/**
- * The next certificate for a plot, e.g. "SG07-3120": one past the highest number issued so far
- * (the plot's planted count, the sample certificate, and earlier demo donations in this browser).
- */
-export function nextCertificate(plot: Plot, record: MyForestRecord): string {
-  const prefix = certPrefix(plot.id)
-  const issued = [
-    plot.planted,
-    certNumber(myForest.certificate, prefix) ?? 0,
-    ...record.orders.map((o) => certNumber(o.certificate, prefix) ?? 0),
-  ]
-  return `${prefix}-${String(Math.max(...issued) + 1).padStart(4, '0')}`
-}
+// Certificate numbers: nextCertificate in src/lib/myForest.ts (they follow the tree numbering).
 
 const WORDS = [
   'Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',

@@ -62,11 +62,18 @@ export default function PlotAside({ plot, trees, project, className }: PlotAside
     : `Aerial view of plot ${plot.id}: ${formatPercentFine(now)} planted`
 
   return (
-    <aside aria-label="Your plot" className={cn('flex min-w-0 flex-col gap-4', className)}>
+    <aside
+      aria-label="Your plot"
+      className={cn(
+        // 768–1119 the aside sits under the step: image left, figures and note right. Beside the step from 1120: stacked.
+        'flex min-w-0 flex-col gap-4 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lgx:flex',
+        className,
+      )}
+    >
       <div
         role="img"
         aria-label={label}
-        className="relative h-48 overflow-hidden rounded-card bg-soot md:h-auto md:aspect-4/3"
+        className="relative h-48 overflow-hidden rounded-card bg-soot md:row-span-2 md:h-auto md:aspect-4/3"
       >
         <img src={burntAerial} alt="" width={960} height={720} decoding="async" className="absolute inset-0 size-full object-cover" />
         <img

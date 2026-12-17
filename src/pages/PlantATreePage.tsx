@@ -16,7 +16,6 @@ import {
   euroForTrees,
   loadDraft,
   maxReachableStep,
-  nextCertificate,
   pad2,
   parseStep,
   saveDraft,
@@ -28,6 +27,7 @@ import {
 } from '../lib/plantFlow.ts'
 import { FIELD_IDS, CertificateStep, PlotStep, ReviewStep, TreesStep } from '../sections/plant-flow/FlowSteps.tsx'
 import PlotAside from '../sections/plant-flow/PlotAside.tsx'
+import { nextCertificate } from '../lib/myForest.ts'
 import { loadMyForest, recordForestOrder } from '../state/myForestStore.ts'
 
 const SLIDE_PX = 40
@@ -37,25 +37,31 @@ const FADE_S = 0.25
 const stepParams = (n: StepNumber) => new URLSearchParams(n === 1 ? {} : { step: String(n) })
 const treesWord = (n: number) => (n === 1 ? 'tree' : 'trees')
 
-/** Desktop rail: back to any done step; forward only as far as every step before it is valid. */
+/**
+ * Step tabs: a row above the content from 768, the vertical rail from 1280.
+ * Back to any done step; forward only as far as every step before it is valid.
+ */
 function StepRail({ step, maxStep, onGo }: { step: StepNumber; maxStep: StepNumber; onGo: (n: StepNumber) => void }) {
   return (
-    <nav aria-label="Steps" className="hidden md:col-start-1 md:row-span-2 md:row-start-1 md:block">
-      <ol className="flex flex-col gap-1 type-mono">
+    <nav
+      aria-label="Steps"
+      className="hidden md:row-start-1 md:block lgx:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-span-2"
+    >
+      <ol className="grid grid-cols-4 gap-1 type-mono xl:flex xl:flex-col">
         {STEPS.map((label, i) => {
           const n = (i + 1) as StepNumber
           const current = n === step
           const done = n < step
           const reachable = n <= maxStep
           return (
-            <li key={label}>
+            <li key={label} className="min-w-0">
               <button
                 type="button"
                 onClick={() => reachable && !current && onGo(n)}
                 aria-current={current ? 'step' : undefined}
                 aria-disabled={!reachable || undefined}
                 className={cn(
-                  'w-full border-l-2 px-4 py-3 text-left transition-colors duration-200 ease-out',
+                  'min-h-11 w-full border-b-2 px-1 py-3 text-left transition-colors duration-200 ease-out xl:border-b-0 xl:border-l-2 xl:px-4',
                   current && 'border-lichen text-mist',
                   !current && reachable && 'cursor-pointer border-soot hover:border-ash hover:text-mist',
                   !current && (done ? 'text-ash-light' : reachable ? 'text-ash' : 'cursor-not-allowed border-soot text-ash/50'),
@@ -203,7 +209,13 @@ export default function PlantATreePage() {
 
   return (
     <div className="min-h-[calc(100dvh-4.5rem)] bg-charcoal text-ash-light">
-      <Container className="grid grid-cols-1 gap-6 pt-4 pb-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-x-10 md:gap-y-12 md:pt-12 md:pb-20 lg:grid-cols-[12.5rem_minmax(0,1fr)_minmax(20rem,26.25rem)] lg:gap-x-12">
+      {/*
+        < 768   one column: progress bar, plot image, step.
+        768+    step tabs on top, the step, the plot aside under it (image and figures side by side).
+        1120+   tabs on top; the aside beside the step, which keeps at least 560px.
+        1280+   the vertical rail, the step (≥560px) and the aside: three columns.
+      */}
+      <Container className="grid grid-cols-1 gap-6 pt-4 pb-8 md:gap-y-10 md:pt-10 md:pb-20 lgx:grid-cols-[minmax(35rem,1fr)_minmax(18rem,22rem)] lgx:gap-x-10 xl:grid-cols-[12.5rem_minmax(35rem,1fr)_minmax(18rem,26.25rem)] xl:gap-x-12 xl:gap-y-12 xl:pt-12">
         <StepRail step={step} maxStep={maxStep} onGo={goTo} />
         <MobileProgress step={step} onBack={back} />
 
@@ -211,10 +223,13 @@ export default function PlantATreePage() {
           plot={plot}
           trees={trees}
           project={step >= 2}
-          className="md:col-start-2 md:row-start-2 lg:col-start-3 lg:row-start-1"
+          className="md:row-start-3 lgx:col-start-2 lgx:row-start-2 xl:col-start-3 xl:row-start-1"
         />
 
-        <section aria-label={`Step ${step} of ${LAST_STEP}: ${stepLabel(step)}`} className="min-w-0 md:col-start-2 md:row-start-1">
+        <section
+          aria-label={`Step ${step} of ${LAST_STEP}: ${stepLabel(step)}`}
+          className="min-w-0 md:row-start-2 lgx:col-start-1 xl:col-start-2 xl:row-start-1"
+        >
           <div ref={contentRef} className="flex flex-col gap-7">
             {step === 1 && <PlotStep {...stepProps} />}
             {step === 2 && <TreesStep {...stepProps} />}

@@ -33,6 +33,8 @@
 
   /* Text & lines */
   --color-on-dark-muted: #b9b4aa;
+  /* Certificate ground: the one near-white surface, from the My forest frame (#FBFAF7). */
+  --color-paper: #fbfaf7;
   --color-hairline: #cfcac1;
   --color-hairline-dark: rgb(233 228 221 / 0.16);
 
@@ -74,6 +76,9 @@
   --text-mono-xs: 0.6875rem; /* 11 */
   --text-mono-xs--line-height: 1.3;
   --text-mono-xs--letter-spacing: 0.08em;
+
+  /* Extra breakpoint (1120): /plant puts the plot aside beside the steps from here, where the centre keeps ≥560px. */
+  --breakpoint-lgx: 70rem;
 
   /* Radii: instrument feel */
   --radius-panel: 4px;
@@ -406,6 +411,66 @@
     .hero-lens-scope .hero-lens-clip,
     .hero-lens-scope .hero-lens-counter {
       animation: none;
+    }
+  }
+}
+
+/*
+  My forest hero: an overcast sky that the island photo dissolves into. Made from haze and mist
+  (frame: #E8ECEE → #E9EBE8 at 60% → #D6D8D3).
+*/
+@utility my-forest-sky {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-haze) 32%, var(--color-mist)) 0%,
+    var(--color-mist) 60%,
+    color-mix(in srgb, color-mix(in srgb, var(--color-haze) 80%, var(--color-ash)) 70%, var(--color-mist)) 100%
+  );
+}
+/*
+  The island fades in from the left (frame: transparent → opaque over the first 22%), and softly at top
+  and bottom, so its own sky never shows a seam against the gradient when the frame is shorter than the hero.
+*/
+@utility island-mask-side {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 22%), linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 22%), linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+/* Phones: the island sits in the column, faded top and bottom into the sky. */
+@utility island-mask-band {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+/* Empty state: the burnt aerial as a patch of ground, dissolving into the sky on every side. */
+@utility burnt-patch-mask {
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+
+/*
+  "Download PDF" prints the certificate only. My forest portals a print copy (.cert-print) into
+  <body>; while it is there, printing hides everything else. Other pages print as normal.
+*/
+@layer utilities {
+  .cert-print {
+    display: none;
+  }
+  @media print {
+    @page {
+      margin: 18mm;
+    }
+    html,
+    body {
+      background: none;
+    }
+    body:has(> .cert-print) > :not(.cert-print) {
+      display: none !important;
+    }
+    body:has(> .cert-print) > .cert-print {
+      display: block;
     }
   }
 }
