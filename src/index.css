@@ -4,6 +4,7 @@
 /* waive 63: middle-dot data strings (coords, "BARE-ROOT · 30 CM · 1 TREE") come from the frames and content JSON */
 /* waive 19: the em dash in the hero body is concept copy, "use as written" (docs/concept.md) */
 /* dismissed 26b: :active and :disabled live in PillButton as Tailwind variants, which the linter does not parse */
+/* dismissed 58 (/shop): the catalog intro is concept copy, "use as written" (docs/concept.md) */
 @import 'tailwindcss';
 
 /*
@@ -77,6 +78,9 @@
   /* Radii: instrument feel */
   --radius-panel: 4px;
   --radius-card: 6px;
+
+  /* Elevation: popovers on mist (filter dropdowns) */
+  --shadow-popover: 0 12px 32px -12px rgb(21 18 14 / 0.28);
 
   /* Glass — HUD panels over photography only */
   --glass-bg: rgb(21 18 14 / 0.58); /* charcoal 58% */

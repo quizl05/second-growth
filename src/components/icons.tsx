@@ -24,6 +24,30 @@ export function MenuIcon({ className }: { className?: string }) {
   )
 }
 
+export function ChevronDownIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} {...common}>
+      <path d="M4 6l4 4 4-4" />
+    </svg>
+  )
+}
+
+export function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} {...common}>
+      <path d="M3.5 8.5l3 3 6-7" />
+    </svg>
+  )
+}
+
+export function ArrowRightIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} {...common}>
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className={className} {...common}>

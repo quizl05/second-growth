@@ -18,7 +18,7 @@ Full concept, screens and copy: `docs/concept.md`. Data: `src/content/plants.jso
 - After finishing a stage: git add, commit with message 'Stage N: <name>', tick it below, then report.
 
 ## Stack
-Vite + React + TypeScript + Tailwind CSS, gsap + @gsap/react (useGSAP), lenis, react-router-dom, three (vanilla, one canvas for the hero reveal shader and particles).
+Vite + React + TypeScript + Tailwind CSS, gsap + @gsap/react (useGSAP), lenis, react-router-dom, three (vanilla, one canvas for the hero particles only; lazy-loaded after LCP). The hero lens edge is CSS: a canvas-generated noise `mask-image` with a breathing animation, `clip-path` circle as fallback; no reveal shader.
 Cart and flow state: React context + localStorage. No state library.
 
 ## Design tokens
@@ -61,7 +61,7 @@ Slugs: monstera, scots-pine, silver-birch, rowan, english-oak, norway-spruce, la
 - [x] 4. Forest hero static: both layer stacks, headline between layers, HUD panels
 - [x] 5. Hero interaction: cursor lens (clip-path) + layered parallax (gsap quickTo); touch = drag slider
 - [x] 6. Hero upgrade: organic lens edge (canvas noise mask-image with breathing; clip-path fallback) + Three.js ash/ember particles that turn to pollen in the regrown area (lazy-loaded after LCP; particle images as fallback)
-- [ ] 7. Catalog page from plants.json with working filters
+- [x] 7. Catalog page from plants.json with working filters
 - [ ] 8. Plant page `/shop/:slug`: same-clearing switcher, sizes, care readout
 - [ ] 9. Cart: context + localStorage, drawer, trees meter, empty state
 - [ ] 10. Plant a tree flow: 4 steps with state, plot cards, live aerial split, demo submit → My forest

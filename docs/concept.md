@@ -16,7 +16,7 @@ It's a portfolio concept. The brand, the fund, the plots, the coordinates and ev
 | My forest (`/my-forest`) | "That's my corner of the slope." | Island hero, stages, certificate |
 
 ## Motion & interaction
-- **Hero lens.** Burnt stack is the base; the regrown stack is clipped to a circle at the cursor (radius ~250 px desktop). A thin lichen ring and a mono tag "THIS SLOPE · 2031" follow it. Stage 5 does it with `clip-path`; stage 6 replaces the hard edge with a Three.js shader (noise-dissolved edge, slight bloom) and adds particles: ash drifting in the burnt area, pollen inside the lens.
+- **Hero lens.** Burnt stack is the base; the regrown stack is clipped to a circle at the cursor (radius ~250 px desktop). A thin lichen ring and a mono tag "THIS SLOPE · 2031" follow it. Stage 5 does it with `clip-path`; stage 6 replaces the hard edge with a CSS noise mask: a blotchy, soft-edged `mask-image` drawn once on a canvas, centred on the lens and slowly breathing (scale and turn), with the `clip-path` circle kept as the fallback where `mask-image` is unsupported. Stage 6 also adds Three.js particles (one canvas, particles only, loaded after first paint): ash and a few embers drifting in the burnt area that render as pollen inside the lens. Without WebGL, or with reduced motion, the particle images stand in.
 - **Parallax.** Three depths: bg ~6 px, mid ~14 px, fg ~30 px max travel, eased with `gsap.quickTo`. Headline sits between mid and fg so ferns overlap its letters.
 - **Touch.** No cursor: a vertical split line + range slider "Drag to see this slope in 2031".
 - **Plant page.** Switching plants cross-fades only the plant photo (same clearing), then the text updates. Optional: use `_empty-clearing.webp` as a separate back layer and tilt.
