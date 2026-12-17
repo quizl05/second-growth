@@ -2,7 +2,7 @@
 /* critique: the system is given; this file only makes it consistent — one ring, one glass, one scale, fluid 390→1440 */
 /* waive 54/67: mono uppercase tracked labels are the brand's HUD voice, specified in CLAUDE.md and the frames */
 /* waive 63: middle-dot data strings (coords, "BARE-ROOT · 30 CM · 1 TREE") come from the frames and content JSON */
-/* waive 19: the em dash in the hero body is concept copy, "use as written" (docs/concept.md) */
+/* waive 19: em dashes in given copy only: the hero body ("use as written", docs/concept.md) and the cart confirmation "Order placed — demo." (Stage 9 brief) */
 /* dismissed 26b: :active and :disabled live in PillButton as Tailwind variants, which the linter does not parse */
 /* dismissed 58 (/shop): the catalog intro is concept copy, "use as written" (docs/concept.md) */
 @import 'tailwindcss';

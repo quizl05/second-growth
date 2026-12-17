@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import PillButton from '../../components/PillButton.tsx'
-import { ArrowRightIcon } from '../../components/icons.tsx'
+import { ArrowRightIcon, CheckIcon } from '../../components/icons.tsx'
+import { useAddedFlash } from '../../hooks/useAddedFlash.ts'
 import { CATEGORY_SINGULAR, defaultSize, formatPrice, impactLabel } from '../../lib/catalog.ts'
 import { pricePerTree } from '../../lib/content.ts'
 import { featuredCardBg, plantImages } from '../../lib/images.ts'
 import type { Plant } from '../../lib/types.ts'
+import { useCart } from '../../state/cartContext.ts'
 
 /** Studio shots are 1200 × 1500 (4:5); the monstera cutout is 1600 × 900. */
 const STUDIO_W = 1200
@@ -20,6 +22,8 @@ const plantName = (plant: Plant) => plant.name.join(' ')
 export function ProductCard({ plant, eager = false }: { plant: Plant; eager?: boolean }) {
   const size = defaultSize(plant)
   const name = plantName(plant)
+  const { add } = useCart()
+  const [added, flash] = useAddedFlash()
   return (
     <article data-flip-id={plant.slug} className="group/card flex min-w-0 flex-col gap-3.5">
       <Link to={plantHref(plant)} tabIndex={-1} aria-hidden="true" className="block overflow-hidden rounded-card bg-sage">
@@ -48,13 +52,20 @@ export function ProductCard({ plant, eager = false }: { plant: Plant; eager?: bo
           {formatPrice(size.price)}
         </p>
       </div>
-      {/* Not wired yet: the cart arrives in Stage 9. */}
+      {/* Adds the card's size (the one the card line and price describe). */}
       <button
         type="button"
-        aria-label={`Add ${name} to cart`}
-        className="mt-auto h-11 cursor-pointer rounded-full border border-charcoal bg-transparent type-small font-medium transition-[background-color,color] duration-200 ease-out hover:bg-charcoal hover:text-mist active:translate-y-px motion-reduce:active:translate-y-0"
+        onClick={() => add(plant.slug, size.label) && flash()}
+        aria-label={`Add ${name}, ${size.label}, to cart`}
+        className="mt-auto inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-charcoal bg-transparent type-small font-medium transition-[background-color,color] duration-200 ease-out hover:bg-charcoal hover:text-mist active:translate-y-px motion-reduce:active:translate-y-0"
       >
-        Add to cart
+        {added ? (
+          <>
+            Added <CheckIcon className="size-3.5" />
+          </>
+        ) : (
+          'Add to cart'
+        )}
       </button>
     </article>
   )

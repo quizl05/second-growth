@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '../lib/cn.ts'
 import { NAV_ITEMS, headerLookFor, type HeaderLook } from '../lib/nav.ts'
@@ -6,10 +7,30 @@ import Container from './Container.tsx'
 import { BagIcon, MenuIcon } from './icons.tsx'
 import Logo from './Logo.tsx'
 import MobileMenu, { MOBILE_MENU_ID } from './MobileMenu.tsx'
+import { CART_DRAWER_ID } from './cart/CartDrawer.tsx'
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery.ts'
+import { useCart } from '../state/cartContext.ts'
 
-/** Static until the cart context lands in Stage 9. */
-const CART_COUNT: number = 2
-const cartLabel = `Cart, ${CART_COUNT} ${CART_COUNT === 1 ? 'item' : 'items'}`
+const cartLabel = (count: number) => `Cart, ${count} ${count === 1 ? 'item' : 'items'}`
+
+/** A small pop on the cart count whenever something is added (none with reduced motion). */
+function useBadgePop(addCount: number) {
+  const desktopRef = useRef<HTMLSpanElement>(null)
+  const mobileRef = useRef<HTMLButtonElement>(null)
+  const reduced = usePrefersReducedMotion()
+  const seen = useRef(addCount)
+  useEffect(() => {
+    if (addCount === seen.current) return
+    seen.current = addCount
+    if (reduced) return
+    const tweens = [
+      gsap.fromTo(desktopRef.current, { scale: 1 }, { scale: 1.35, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }),
+      gsap.fromTo(mobileRef.current, { scale: 1 }, { scale: 1.12, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }),
+    ]
+    return () => tweens.forEach((t) => t.progress(1).kill())
+  }, [addCount, reduced])
+  return { desktopRef, mobileRef }
+}
 
 const shell: Record<HeaderLook, string> = {
   float: 'absolute inset-x-0 top-0 z-40 pt-4 md:pt-6',
@@ -24,6 +45,16 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
   const dark = look === 'bar-dark'
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const { totals, addCount, isOpen: cartOpen, openCart } = useCart()
+  const count = totals.itemCount
+  const { desktopRef, mobileRef } = useBadgePop(addCount)
+  const cartButton = {
+    onClick: openCart,
+    'aria-label': cartLabel(count),
+    'aria-haspopup': 'dialog' as const,
+    'aria-expanded': cartOpen,
+    'aria-controls': CART_DRAWER_ID,
+  }
 
   // Close the menu whenever the route changes (back/forward included).
   const lastPath = useRef(pathname)
@@ -74,12 +105,12 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          {/* Desktop cart pill — opens the drawer in Stage 9 */}
+          {/* Desktop cart pill: opens the drawer */}
           <button
             type="button"
-            aria-label={cartLabel}
+            {...cartButton}
             className={cn(
-              'hidden h-11 items-center gap-2 rounded-full border px-4 font-medium transition-colors duration-200 md:inline-flex',
+              'hidden h-11 cursor-pointer items-center gap-2 rounded-full border px-4 font-medium transition-colors duration-200 md:inline-flex',
               dark
                 ? 'border-ash-light/30 text-ash-light hover:border-ash-light'
                 : 'border-charcoal bg-charcoal text-mist hover:border-soot hover:bg-soot',
@@ -88,23 +119,25 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
             <BagIcon className="size-4" />
             <span className="type-small font-medium">Cart</span>
             <span
+              ref={desktopRef}
               aria-hidden="true"
               className="type-mono-xs inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-lichen px-1.5 tracking-normal text-fern"
             >
-              {CART_COUNT}
+              {count}
             </span>
           </button>
 
           {/* Mobile: cart circle + menu button */}
           <button
+            ref={mobileRef}
             type="button"
-            aria-label={cartLabel}
+            {...cartButton}
             className={cn(
-              'type-small inline-flex size-11 items-center justify-center rounded-full border font-medium transition-colors duration-200 md:hidden',
+              'type-small inline-flex size-11 cursor-pointer items-center justify-center rounded-full border font-medium transition-colors duration-200 md:hidden',
               dark ? 'border-ash-light/30 text-ash-light' : 'border-charcoal bg-charcoal text-mist',
             )}
           >
-            {CART_COUNT}
+            {count}
           </button>
           <button
             type="button"

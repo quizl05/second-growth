@@ -1,11 +1,13 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRightIcon } from '../../components/icons.tsx'
+import { ArrowRightIcon, CheckIcon } from '../../components/icons.tsx'
+import { useAddedFlash } from '../../hooks/useAddedFlash.ts'
 import { formatPrice, middleSizeIndex, replantedM2, sizeUnitLabel } from '../../lib/catalog.ts'
 import { cn } from '../../lib/cn.ts'
 import { categories, getPlot } from '../../lib/content.ts'
 import { shopHref } from '../../lib/shopQuery.ts'
 import type { CareReading, Plant } from '../../lib/types.ts'
+import { useCart } from '../../state/cartContext.ts'
 import plotThumb from '../../assets/images/plots/plot-sg07-regrown-thumb.webp'
 
 const plot = getPlot('SG-07')!
@@ -39,6 +41,8 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
   const category = categories.find((c) => c.id === plant.category)?.label ?? ''
   const careTitleId = useId()
   const m2 = replantedM2(size)
+  const { add } = useCart()
+  const [added, flash] = useAddedFlash()
 
   return (
     <div className={cn('flex min-w-0 animate-fade-in flex-col gap-6', className)}>
@@ -96,12 +100,18 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
         </div>
       </fieldset>
 
-      {/* Not wired yet: the cart arrives in Stage 9. */}
       <button
         type="button"
+        onClick={() => add(plant.slug, size.label) && flash()}
         className="flex h-14 w-full cursor-pointer items-center justify-between rounded-full bg-charcoal px-6 font-semibold text-mist transition-colors duration-200 ease-out hover:bg-soot active:translate-y-px motion-reduce:active:translate-y-0"
       >
-        <span>Add to cart</span>
+        {added ? (
+          <span className="inline-flex items-center gap-2">
+            Added <CheckIcon className="size-4" />
+          </span>
+        ) : (
+          <span>Add to cart</span>
+        )}
         <span className="font-display text-[1.375rem] font-normal">{formatPrice(size.price)}</span>
       </button>
 

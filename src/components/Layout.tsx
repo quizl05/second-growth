@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import Header from './Header.tsx'
+import CartDrawer from './cart/CartDrawer.tsx'
 import { useScrollReset } from '../hooks/useScrollReset.ts'
 
 /** Shared shell for every route: skip link, header, main landmark. */
@@ -17,6 +18,7 @@ export default function Layout() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Outlet />
       </main>
+      <CartDrawer />
     </>
   )
 }

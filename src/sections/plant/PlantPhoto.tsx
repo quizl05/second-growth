@@ -157,7 +157,8 @@ function ClearingStrip({ current }: { current: PlantSlug }) {
     else return
     e.preventDefault()
     setFocusIndex(next)
-    linkRefs.current[next]?.focus()
+    // preventScroll: moving focus along the strip must never move the page.
+    linkRefs.current[next]?.focus({ preventScroll: true })
   }
 
   return (
