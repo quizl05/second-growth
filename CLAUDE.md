@@ -62,7 +62,7 @@ Slugs: monstera, scots-pine, silver-birch, rowan, english-oak, norway-spruce, la
 - [x] 5. Hero interaction: cursor lens (clip-path) + layered parallax (gsap quickTo); touch = drag slider
 - [x] 6. Hero upgrade: organic lens edge (canvas noise mask-image with breathing; clip-path fallback) + Three.js ash/ember particles that turn to pollen in the regrown area (lazy-loaded after LCP; particle images as fallback)
 - [x] 7. Catalog page from plants.json with working filters
-- [ ] 8. Plant page `/shop/:slug`: same-clearing switcher, sizes, care readout
+- [x] 8. Plant page `/shop/:slug`: same-clearing switcher, sizes, care readout
 - [ ] 9. Cart: context + localStorage, drawer, trees meter, empty state
 - [ ] 10. Plant a tree flow: 4 steps with state, plot cards, live aerial split, demo submit → My forest
 - [ ] 11. My forest page

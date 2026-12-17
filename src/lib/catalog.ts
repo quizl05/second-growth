@@ -117,6 +117,24 @@ export function impactLabel(size: PlantSize): string {
   return `COVERS ${size.m2} m²`
 }
 
+/** Plant page default: the middle size (index 1 of 3). */
+export function middleSizeIndex(plant: Plant): number {
+  return Math.floor((plant.sizes.length - 1) / 2)
+}
+
+/** Concept rule: one sapling replants one square metre of slope; ground cover counts its own m². */
+export const M2_PER_TREE = 1
+
+export function replantedM2(size: PlantSize): number {
+  return size.trees != null ? size.trees * M2_PER_TREE : size.m2
+}
+
+/** Mono "1 TREE" / "3 TREES" / "2 m²" for a size (already in label case; render with normal-case). */
+export function sizeUnitLabel(size: PlantSize): string {
+  if (size.trees != null) return `${size.trees} ${size.trees === 1 ? 'TREE' : 'TREES'}`
+  return `${size.m2} m²`
+}
+
 export function formatPrice(eur: number): string {
   return `€${eur}`
 }

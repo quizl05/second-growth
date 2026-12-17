@@ -1,8 +1,10 @@
 import { Outlet } from 'react-router-dom'
 import Header from './Header.tsx'
+import { useScrollReset } from '../hooks/useScrollReset.ts'
 
 /** Shared shell for every route: skip link, header, main landmark. */
 export default function Layout() {
+  useScrollReset()
   return (
     <>
       <a

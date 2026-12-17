@@ -30,6 +30,29 @@ export function plantImages(plant: Pick<Plant, 'studio' | 'forest'>): PlantImage
   return { studio: catalogImage(plant.studio), forest: catalogImage(plant.forest) }
 }
 
+/** 128 × 160 crop of a plant's forest photo, for the plant-page thumbnail strip (64 × 80 at 2×). */
+export function plantThumb(plant: Pick<Plant, 'slug'>): string {
+  return catalogImage(`thumbs/${plant.slug}.webp`)
+}
+
+const preloads = new Map<string, Promise<void>>()
+
+/**
+ * Fetch and decode an image once; later calls share the same promise. Resolves on failure too,
+ * so callers never hang on a broken image (the <img> then shows its own fallback).
+ */
+export function preloadImage(src: string): Promise<void> {
+  let done = preloads.get(src)
+  if (!done) {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = src
+    done = img.decode().catch(() => undefined)
+    preloads.set(src, done)
+  }
+  return done
+}
+
 /** The shared clearing without a plant, for the layered plant-page version. */
 export const emptyClearing = catalogImage('forest/_empty-clearing.webp')
 /** Moss background the monstera cutout sits on in the featured catalog card. */

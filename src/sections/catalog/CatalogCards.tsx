@@ -91,7 +91,7 @@ export function FeaturedCard({ plant }: { plant: Plant }) {
             No. {plant.no} · {CATEGORY_SINGULAR[plant.category]}
           </p>
           <h2 className="mt-1.5 mb-1.5 type-h2">
-            {first}
+            {first}{' '}
             <span className="type-italic-line">{second}</span>
           </h2>
           <p className="type-small text-haze">{plant.card}</p>
@@ -121,7 +121,7 @@ export function PlantTreeCard() {
     >
       <span className="type-mono text-ember">No plant needed</span>
       <span className="font-display text-[1.75rem] leading-[1.1] font-normal md:text-[2.125rem]">
-        Just plant a tree
+        Just plant a tree{' '}
         <span className="type-italic-line text-lichen">on the slope.</span>
       </span>
       <span className="flex items-center justify-between border-t border-hairline-dark pt-4 type-small font-medium">

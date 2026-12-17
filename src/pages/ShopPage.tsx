@@ -7,6 +7,7 @@ import PillButton from '../components/PillButton.tsx'
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery.ts'
 import { filterPlants, filtersToParams, hasActiveFilters, parseFilters, type CatalogFilters } from '../lib/catalog.ts'
 import { getPlot, plants, plotProgress } from '../lib/content.ts'
+import { rememberShopQuery } from '../lib/shopQuery.ts'
 import CatalogFilterBar from '../sections/catalog/CatalogFilterBar.tsx'
 import { FeaturedCard, PlantTreeCard, ProductCard } from '../sections/catalog/CatalogCards.tsx'
 
@@ -51,7 +52,9 @@ function useFlipResults(queryKey: string, reduced: boolean) {
     if (!state || !grid) return
     timeline.current = Flip.from(state, {
       targets: grid.querySelectorAll('[data-flip-id]'),
-      duration: 0.6,
+      // Whole change ≤ ~0.5s: moves 0.4s; entering cards 0.1 delay + 0.3 fade + 0.08 stagger in total
+      // (amount, not per-card, so the cap holds however many cards enter).
+      duration: 0.4,
       ease: 'power3.inOut',
       // Transforms only: size changes (the dark card's row height) scale instead of tweening width/height.
       scale: true,
@@ -59,8 +62,8 @@ function useFlipResults(queryKey: string, reduced: boolean) {
       onEnter: (els) =>
         gsap.fromTo(
           els,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.45, delay: 0.2, ease: 'power2.out', stagger: 0.04 },
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.3, delay: 0.1, ease: 'power2.out', stagger: { amount: 0.08 } },
         ),
     })
   }, [shownKey])
@@ -78,6 +81,9 @@ export default function ShopPage() {
   const filters = useMemo(() => parseFilters(params), [params])
   const queryKey = filtersToParams(filters).toString()
   const { gridRef, shownKey } = useFlipResults(queryKey, reduced)
+
+  // The plant page's "SHOP" breadcrumb returns to this exact filtered view.
+  useEffect(() => rememberShopQuery(queryKey), [queryKey])
 
   const shown = useMemo(() => filterPlants(parseFilters(new URLSearchParams(shownKey))), [shownKey])
   const featured = shown.find((p) => p.featured)
@@ -98,7 +104,7 @@ export default function ShopPage() {
         className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 pt-10 pb-8 md:pt-[4.5rem] md:pb-10"
       >
         <h1 id="shop-title" className="min-w-0 flex-[1_1_32rem] type-display-l">
-          Plants that
+          Plants that{' '}
           <span className="type-italic-line text-moss">pay it forward.</span>
         </h1>
         <div className="flex w-full flex-col gap-4 md:w-auto md:max-w-[23.75rem] md:flex-[0_1_23.75rem]">
@@ -141,7 +147,7 @@ export default function ShopPage() {
             className="col-span-full flex flex-col items-start justify-center gap-4 rounded-card border border-hairline p-6 md:col-span-2 md:p-8 xl:col-span-3"
           >
             <h2 className="type-h2">
-              Nothing grows here
+              Nothing grows here{' '}
               <span className="type-italic-line text-moss">with those filters.</span>
             </h2>
             <p className="max-w-md type-body text-pretty text-soot">
