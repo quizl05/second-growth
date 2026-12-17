@@ -32,8 +32,15 @@ export function unlockScroll(): void {
   if (locks === 0) lenis?.start()
 }
 
-/** Jump to the top with no animation (new route). Works while stopped. */
-export function scrollToTopNow(): void {
-  if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
-  else window.scrollTo(0, 0)
+/**
+ * Jump with no animation (route change, back/forward restore). Works while stopped. Lenis re-measures
+ * first: the new page has just rendered and its height may not be known to Lenis yet.
+ */
+export function scrollToNow(y: number): void {
+  if (lenis) {
+    lenis.resize()
+    lenis.scrollTo(y, { immediate: true, force: true })
+  } else {
+    window.scrollTo(0, y)
+  }
 }

@@ -1,11 +1,20 @@
-import { Outlet } from 'react-router-dom'
+import { useRef } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header.tsx'
 import CartDrawer from './cart/CartDrawer.tsx'
+import PageFrame, { usePageTransitions } from './PageFrame.tsx'
 import { useScrollReset } from '../hooks/useScrollReset.ts'
+import { transitionKey } from '../lib/pageTransition.ts'
 
-/** Shared shell for every route: skip link, header, main landmark. */
+/**
+ * Shared shell for every route: skip link, header, main landmark.
+ * Header and main sit in one shell so a page transition reveals both together (lib/pageTransition.ts).
+ */
 export default function Layout() {
   useScrollReset()
+  usePageTransitions()
+  const { pathname } = useLocation()
+  const shellRef = useRef<HTMLDivElement>(null)
   return (
     <>
       <a
@@ -14,10 +23,14 @@ export default function Layout() {
       >
         Skip to content
       </a>
-      <Header />
-      <main id="main" tabIndex={-1} className="outline-none">
-        <Outlet />
-      </main>
+      <div ref={shellRef} data-page-shell="">
+        <Header />
+        <main id="main" tabIndex={-1} className="outline-none">
+          <PageFrame key={transitionKey(pathname)} shellRef={shellRef}>
+            <Outlet />
+          </PageFrame>
+        </main>
+      </div>
       <CartDrawer />
     </>
   )

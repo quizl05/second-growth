@@ -25,7 +25,7 @@ export function ProductCard({ plant, eager = false }: { plant: Plant; eager?: bo
   const { add } = useCart()
   const [added, flash] = useAddedFlash()
   return (
-    <article data-flip-id={plant.slug} className="group/card flex min-w-0 flex-col gap-3.5">
+    <article data-flip-id={plant.slug} data-reveal-item="" className="group/card flex min-w-0 flex-col gap-3.5">
       <Link to={plantHref(plant)} tabIndex={-1} aria-hidden="true" className="block overflow-hidden rounded-card bg-sage">
         <img
           src={plantImages(plant).studio}
@@ -78,6 +78,7 @@ export function FeaturedCard({ plant }: { plant: Plant }) {
   return (
     <article
       data-flip-id={plant.slug}
+      data-reveal-item=""
       className="group/card col-span-2 flex min-w-0 flex-col overflow-hidden rounded-card bg-olive text-mist md:row-span-2"
     >
       <div
@@ -127,6 +128,7 @@ export function PlantTreeCard() {
   return (
     <Link
       data-flip-id="plant-a-tree"
+      data-reveal-item=""
       to="/plant"
       className="group/tree flex min-h-80 min-w-0 flex-col justify-between gap-8 rounded-card bg-charcoal p-5 text-mist md:min-h-105 md:p-6"
     >

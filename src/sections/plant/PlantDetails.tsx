@@ -4,6 +4,7 @@ import { ArrowRightIcon, CheckIcon } from '../../components/icons.tsx'
 import { useAddedFlash } from '../../hooks/useAddedFlash.ts'
 import { formatPrice, middleSizeIndex, replantedM2, sizeUnitLabel } from '../../lib/catalog.ts'
 import { cn } from '../../lib/cn.ts'
+import Line from '../../components/Line.tsx'
 import { categories, getPlot } from '../../lib/content.ts'
 import { shopHref } from '../../lib/shopQuery.ts'
 import type { CareReading, Plant } from '../../lib/types.ts'
@@ -64,9 +65,9 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
         </ol>
       </nav>
 
-      <h1 className="type-display-m">
-        {first}{' '}
-        <span className="type-italic-line">{second}</span>
+      <h1 data-reveal="lines" className="type-display-m">
+        <Line>{first}</Line>{' '}
+        <Line className="type-italic-line">{second}</Line>
       </h1>
 
       <p className="type-body text-soot">{plant.blurb}</p>
@@ -115,7 +116,7 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
         <span className="font-display text-[1.375rem] font-normal">{formatPrice(size.price)}</span>
       </button>
 
-      <section aria-labelledby={careTitleId} className="rounded-card bg-olive px-5 py-5 text-ash-light md:px-6">
+      <section aria-labelledby={careTitleId} data-reveal="fade" data-reveal-delay="0.2" className="rounded-card bg-olive px-5 py-5 text-ash-light md:px-6">
         <div className="mb-2 flex justify-between gap-4 type-mono text-lichen">
           <h2 id={careTitleId} className="font-normal">
             Care readout

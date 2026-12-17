@@ -61,6 +61,7 @@ export default function CertificateCard({ cert, onDownload, onShare, className }
     <>
       <section
         aria-label="Your certificate"
+        data-reveal="fade"
         className={cn('flex flex-col gap-4 rounded-card border border-hairline bg-paper p-6 text-charcoal md:p-8', className)}
       >
         <CardBody cert={cert} />

@@ -2,6 +2,7 @@ import { useId, useState, type Ref } from 'react'
 import { TreeRow } from '../../components/TreeGlyph.tsx'
 import { formatPrice } from '../../lib/catalog.ts'
 import { cn } from '../../lib/cn.ts'
+import Line from '../../components/Line.tsx'
 import { donationAmounts, getPlot, plots, pricePerTree } from '../../lib/content.ts'
 import {
   DEDICATION_MAX,
@@ -41,9 +42,9 @@ export const FIELD_IDS = { trees: 'plant-other-trees', name: 'cert-name', dedica
 
 function StepHeading({ first, second, headingRef }: { first: string; second: string; headingRef: Ref<HTMLHeadingElement> }) {
   return (
-    <h1 ref={headingRef} tabIndex={-1} className="type-display-m outline-none lg:text-[4rem]">
-      {first}{' '}
-      <span className="type-italic-line text-lichen">{second}</span>
+    <h1 ref={headingRef} tabIndex={-1} data-reveal="lines" className="type-display-m outline-none lg:text-[4rem]">
+      <Line>{first}</Line>{' '}
+      <Line className="type-italic-line text-lichen">{second}</Line>
     </h1>
   )
 }
@@ -65,12 +66,13 @@ export function PlotStep({ draft, update, headingRef }: StepProps) {
       <StepHeading first="Pick a plot" second="to bring back." headingRef={headingRef} />
       <fieldset className="min-w-0">
         <legend className="sr-only">Plot</legend>
-        <div className="@container/plots grid grid-cols-2 gap-3 md:gap-4">
+        <div data-reveal="group" className="@container/plots grid grid-cols-2 gap-3 md:gap-4">
           {plots.map((p) => {
             const pct = Math.round(plantedPercent(p))
             return (
               <label
                 key={p.id}
+                data-reveal-item=""
                 className={cn('group relative block h-40 cursor-pointer overflow-hidden rounded-card bg-soot md:h-52.5', radioFocus)}
               >
                 <input

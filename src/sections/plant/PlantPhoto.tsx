@@ -226,26 +226,30 @@ export default function PlantPhoto({ target, onShown, className }: PlantPhotoPro
   return (
     <div
       ref={frameRef}
+      data-reveal="media"
       className={cn('relative aspect-4/5 overflow-hidden rounded-card bg-fern lg:aspect-auto lg:min-h-[53.75rem]', className)}
     >
-      <div ref={sceneRef} className="absolute inset-0">
-        {stack.map((slug, i) => {
-          const p = getPlant(slug)!
-          const isTop = i === stack.length - 1
-          return (
-            <img
-              key={slug}
-              ref={i === 1 ? topRef : undefined}
-              src={forestSrc(p)}
-              alt={isTop ? `${plantName(p)} in a mossy forest clearing` : ''}
-              width={1200}
-              height={1500}
-              decoding="async"
-              fetchPriority={i === 0 ? 'high' : undefined}
-              className="absolute inset-0 size-full object-cover"
-            />
-          )
-        })}
+      {/* Scaled by the scroll reveal; the scene inside it carries the pointer parallax. */}
+      <div data-reveal-scale="" className="absolute inset-0">
+        <div ref={sceneRef} className="absolute inset-0">
+          {stack.map((slug, i) => {
+            const p = getPlant(slug)!
+            const isTop = i === stack.length - 1
+            return (
+              <img
+                key={slug}
+                ref={i === 1 ? topRef : undefined}
+                src={forestSrc(p)}
+                alt={isTop ? `${plantName(p)} in a mossy forest clearing` : ''}
+                width={1200}
+                height={1500}
+                decoding="async"
+                fetchPriority={i === 0 ? 'high' : undefined}
+                className="absolute inset-0 size-full object-cover"
+              />
+            )
+          })}
+        </div>
       </div>
       <span className="absolute top-4 left-4 hud-glass rounded-xs px-3 py-2 type-mono md:top-5 md:left-5">
         Same clearing · different plant

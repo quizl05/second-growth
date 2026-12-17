@@ -476,3 +476,63 @@
     }
   }
 }
+
+/*
+  Page transition (lib/pageTransition.ts). The frozen old page sits under the shell; the new shell
+  grows in over it through the lens mask, with a lichen ring on the mask edge.
+*/
+@layer components {
+  .page-snapshot {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--color-mist);
+  }
+  [data-page-shell].page-entering {
+    position: relative;
+    z-index: 1;
+    min-height: 100lvh;
+    background-color: var(--color-mist);
+  }
+  .page-ring {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .page-ring path {
+    fill: none;
+    stroke: var(--color-lichen);
+    stroke-width: 1.5;
+  }
+  /* The new page's h1 takes focus after a transition; it is a landmark, not a control. */
+  main h1[tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+/*
+  Scroll reveals (lib/reveal.ts). Headline lines are blocks so each can rise inside its own clip.
+  Before a page is armed its reveal targets are hidden, but only under html.js-reveal (script on,
+  motion allowed) and only inside the page: never with JS off, never with reduced motion.
+*/
+@layer components {
+  [data-line],
+  [data-line] > span {
+    display: block;
+  }
+  [data-line='inline'],
+  [data-line='inline'] > span {
+    display: inline-block;
+  }
+  .js-reveal [data-page-shell] main [data-reveal]:not([data-reveal-armed], [data-reveal='group']),
+  .js-reveal [data-page-shell] main [data-reveal='group']:not([data-reveal-armed]) [data-reveal-item] {
+    opacity: 0;
+  }
+}

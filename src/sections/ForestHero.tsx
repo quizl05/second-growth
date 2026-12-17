@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import HudPanel from '../components/HudPanel.tsx'
+import Line from '../components/Line.tsx'
 import Hairline from '../components/Hairline.tsx'
 import MonoLabel from '../components/MonoLabel.tsx'
 import PillButton from '../components/PillButton.tsx'
@@ -378,9 +379,9 @@ export default function ForestHero() {
       {/* 6: headline, between mid and fg so the ferns overlap its letters */}
       <div className="pointer-events-none absolute inset-x-0 bottom-[50%] md:bottom-[40%]">
         <div className="mx-auto w-full max-w-[86rem] px-4 md:max-w-[90rem] md:px-12">
-          <h1 id="forest-hero-title" className="type-display-xl text-mist">
-            Every order{' '}
-            <span className="type-italic-line text-lichen">grows it back.</span>
+          <h1 id="forest-hero-title" data-reveal="lines" className="type-display-xl text-mist">
+            <Line>Every order</Line>{' '}
+            <Line className="type-italic-line text-lichen">grows it back.</Line>
           </h1>
         </div>
       </div>
@@ -439,7 +440,7 @@ export default function ForestHero() {
 
           <PlotPanel />
 
-          <HudPanel className="pointer-events-auto absolute inset-x-4 bottom-4 md:inset-x-auto md:right-12 md:bottom-12 md:w-[22.5rem]">
+          <HudPanel data-reveal="fade" data-reveal-delay="0.55" className="pointer-events-auto absolute inset-x-4 bottom-4 md:inset-x-auto md:right-12 md:bottom-12 md:w-[22.5rem]">
             {mode === 'lens' ? (
               <p className="type-small text-ash-light">Your cursor is the lens. Inside it: this slope once the saplings take.</p>
             ) : (
@@ -504,6 +505,8 @@ function PlotPanel() {
   return (
     <HudPanel
       as="aside"
+      data-reveal="fade"
+      data-reveal-delay="0.45"
       aria-label={`Field plot ${plot.id}`}
       className="pointer-events-auto absolute top-[8.25rem] right-12 hidden w-[22.5rem] xl:block"
     >

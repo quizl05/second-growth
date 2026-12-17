@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PillButton from '../../components/PillButton.tsx'
 import type { HistoryRow } from '../../lib/myForest.ts'
+import Line from '../../components/Line.tsx'
 
 const treesText = (row: HistoryRow) => {
   const parts = []
@@ -24,8 +25,8 @@ export default function OrderHistory({ rows, onReset }: { rows: HistoryRow[]; on
 
   return (
     <section aria-labelledby="history-title" className="flex flex-col gap-5">
-      <h2 id="history-title" className="font-display text-[1.75rem] leading-tight font-normal">
-        Order history
+      <h2 id="history-title" data-reveal="lines" className="font-display text-[1.75rem] leading-tight font-normal">
+        <Line>Order history</Line>
       </h2>
       {/* Scrolls sideways on phones; focusable so the keyboard can scroll it too. */}
       <div tabIndex={0} role="region" aria-label="Orders" data-lenis-prevent-horizontal className="overflow-x-auto">

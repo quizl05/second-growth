@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import gsap from 'gsap'
 import { Flip } from 'gsap/Flip'
+import Line from '../components/Line.tsx'
 import Container from '../components/Container.tsx'
 import PillButton from '../components/PillButton.tsx'
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery.ts'
@@ -103,9 +104,9 @@ export default function ShopPage() {
         aria-labelledby="shop-title"
         className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 pt-10 pb-8 md:pt-[4.5rem] md:pb-10"
       >
-        <h1 id="shop-title" className="min-w-0 flex-[1_1_32rem] type-display-l">
-          Plants that{' '}
-          <span className="type-italic-line text-moss">pay it forward.</span>
+        <h1 id="shop-title" data-reveal="lines" className="min-w-0 flex-[1_1_32rem] type-display-l">
+          <Line>Plants that</Line>{' '}
+          <Line className="type-italic-line text-moss">pay it forward.</Line>
         </h1>
         <div className="flex w-full flex-col gap-4 md:w-auto md:max-w-[23.75rem] md:flex-[0_1_23.75rem]">
           <p className="type-body text-soot">
@@ -135,6 +136,7 @@ export default function ShopPage() {
 
       <div
         ref={gridRef}
+        data-reveal="group"
         className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-6 xl:grid-cols-4"
       >
         {featured && <FeaturedCard plant={featured} />}

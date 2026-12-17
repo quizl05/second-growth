@@ -93,3 +93,26 @@ export function supportsMaskImage(): boolean {
     (CSS.supports('mask-image', 'url("x.png")') || CSS.supports('-webkit-mask-image', 'url("x.png")'))
   )
 }
+
+/**
+ * The mask's half-opacity contour as an SVG path, in lens radii around 0,0 (scale it by the radius).
+ * Same noise as the mask, so a stroke along it follows the ragged edge. The fine grain is left out.
+ */
+export function getLensEdgePath(seed = 7, points = 144): string {
+  // alpha = 0.5 halfway through the falloff: dist ≈ edge - 0.085.
+  const HALF = 0.085
+  let d = ''
+  for (let i = 0; i < points; i++) {
+    const a = (i / points) * Math.PI * 2
+    const c = Math.cos(a)
+    const s = Math.sin(a)
+    // The edge depends on position, so settle the radius along this ray by a few fixed-point steps.
+    let r = 1
+    for (let k = 0; k < 6; k++) {
+      const edge = 1 + (fbm(r * c * 1.4 + 11, r * s * 1.4 + 5, seed) - 0.5) * 0.62
+      r = edge - HALF
+    }
+    d += `${i ? 'L' : 'M'}${(r * c).toFixed(4)} ${(r * s).toFixed(4)}`
+  }
+  return `${d}Z`
+}

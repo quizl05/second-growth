@@ -73,6 +73,7 @@ export default function PlotAside({ plot, trees, project, className }: PlotAside
       <div
         role="img"
         aria-label={label}
+        data-reveal="media"
         className="relative h-48 overflow-hidden rounded-card bg-soot md:row-span-2 md:h-auto md:aspect-4/3"
       >
         <img src={burntAerial} alt="" width={960} height={720} decoding="async" className="absolute inset-0 size-full object-cover" />

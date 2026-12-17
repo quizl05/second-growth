@@ -12,6 +12,7 @@ export default function Hairline({ tone = 'light', orientation = 'horizontal', c
   return (
     <div
       aria-hidden="true"
+      data-reveal={orientation === 'horizontal' ? 'rule' : undefined}
       className={cn(
         'shrink-0',
         tone === 'light' ? 'bg-hairline' : 'bg-hairline-dark',

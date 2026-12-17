@@ -1,4 +1,5 @@
 import { cn } from '../../lib/cn.ts'
+import Line from '../../components/Line.tsx'
 import { pad2 } from '../../lib/plantFlow.ts'
 import { formatPercentFine } from '../../lib/plantFlow.ts'
 import type { ForestSummary } from '../../lib/myForest.ts'
@@ -20,8 +21,8 @@ export default function GrowthStages({ summary, className }: { summary: ForestSu
 
   return (
     <section aria-labelledby="stages-title" className={cn('flex min-w-0 flex-col gap-5', className)}>
-      <h2 id="stages-title" className="type-h2">
-        From ash <span className="italic">to canopy</span>
+      <h2 id="stages-title" data-reveal="lines" className="type-h2">
+        <Line inline>From ash</Line> <Line inline className="italic">to canopy</Line>
       </h2>
       <ol className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
         {summary.stages.map((stage, i) => {
@@ -30,7 +31,7 @@ export default function GrowthStages({ summary, className }: { summary: ForestSu
           const date = now ? (summary.latestTrees[0]?.season ?? stage.date) : stage.date
           return (
             <li key={stage.label} aria-current={now ? 'step' : undefined} className="flex min-w-0 flex-col gap-2.5">
-              <span className={cn(tile, now && 'outline-2 outline-offset-2 outline-charcoal', ahead && 'opacity-55')}>
+              <span data-reveal="media" data-reveal-delay={i * 0.06} className={cn(tile, now && 'outline-2 outline-offset-2 outline-charcoal', ahead && 'opacity-55')}>
                 {i === 0 && <img src={burntAerial} alt="" width={960} height={720} loading="lazy" className={img} />}
                 {i === 1 && (
                   <>

@@ -4,6 +4,7 @@ import Container from '../../components/Container.tsx'
 import PillButton from '../../components/PillButton.tsx'
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery.ts'
 import { cn } from '../../lib/cn.ts'
+import Line from '../../components/Line.tsx'
 import { pinSpots, type ForestSummary, type PlantedTree } from '../../lib/myForest.ts'
 import island from '../../assets/images/my-forest/island-regrown.webp'
 import burntAerial from '../../assets/images/plots/plot-sg07-burnt-960.webp'
@@ -118,6 +119,8 @@ function Sensors({ summary }: { summary: ForestSummary }) {
   return (
     <section
       aria-label={`Plot ${summary.plot.id} sensors`}
+      data-reveal="fade"
+      data-reveal-delay="0.45"
       className="w-full rounded-panel bg-olive px-5 py-4 text-ash-light md:w-70 md:hud-glass md:px-5 md:py-4.5"
     >
       <div className="flex justify-between gap-4 type-mono text-lichen">
@@ -152,8 +155,8 @@ export default function MyForestHero({ summary, headingRef }: HeroProps) {
     <section aria-labelledby="my-forest-title" className={cn(heroFrame, 'md:h-[max(36rem,min(100svh,48.6vw))]')}>
       {/* Phones: a band in the column (order 2). 768+: fills the section behind the text. */}
       <Container className={heroColumn}>
-        <h1 id="my-forest-title" ref={headingRef} tabIndex={-1} className={cn(headline, 'relative z-10 outline-none')}>
-          Your corner <span className="type-italic-line text-olive">of {summary.plot.id}.</span>
+        <h1 id="my-forest-title" ref={headingRef} tabIndex={-1} data-reveal="lines" className={cn(headline, 'relative z-10 outline-none')}>
+          <Line>Your corner</Line> <Line className="type-italic-line text-olive">of {summary.plot.id}.</Line>
         </h1>
 
         <div className="relative -mx-4 mt-4 aspect-5/4 overflow-hidden max-md:island-mask-band md:static md:m-0 md:aspect-auto md:overflow-visible">
@@ -200,8 +203,8 @@ export function EmptyForestHero({ headingRef }: { headingRef: Ref<HTMLHeadingEle
     <section aria-labelledby="my-forest-title" className={cn(heroFrame, 'md:h-[max(36rem,100svh)]')}>
       <Container className={heroColumn}>
         <div className="relative z-10 max-w-[36rem]">
-          <h1 id="my-forest-title" ref={headingRef} tabIndex={-1} className={cn(headline, 'outline-none')}>
-            Your corner <span className="type-italic-line text-olive">isn’t planted yet.</span>
+          <h1 id="my-forest-title" ref={headingRef} tabIndex={-1} data-reveal="lines" className={cn(headline, 'outline-none')}>
+            <Line>Your corner</Line> <Line className="type-italic-line text-olive">isn’t planted yet.</Line>
           </h1>
           <p className="mt-5 max-w-[26rem] type-body text-soot">
             Every order and every tree you plant shows up here, on a slope that burnt.
