@@ -17,6 +17,10 @@ export interface ForestOrder {
   trees: number
   m2: number
   lines?: CartLine[]
+  /** Donations only: the certificate. */
+  name?: string
+  dedication?: string
+  certificate?: string
 }
 
 export interface MyForestRecord {

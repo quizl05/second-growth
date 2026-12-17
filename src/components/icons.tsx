@@ -55,3 +55,11 @@ export function CloseIcon({ className }: { className?: string }) {
     </svg>
   )
 }
+
+export function ChevronLeftIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} {...common}>
+      <path d="M10 3.5L5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
