@@ -38,6 +38,8 @@ const PARALLAX = { bg: 6, mid: 14, fg: 30 } as const
 const PARALLAX_Y = 0.6
 /** Split slider defaults: share of the frame showing the regrown slope. */
 const SPLIT_DEFAULT = 55
+/** Half of heroParticles' defaults (250 ash, 24 embers). */
+const PARTICLES_LIGHT = { ash: 125, ember: 12 }
 const SPLIT_DEFAULT_REDUCED = 50
 
 /**
@@ -226,7 +228,14 @@ function useHeroParticles(
       import('../lib/heroParticles.ts')
         .then(({ createHeroParticles }) => {
           if (disposed) return
-          instance = createHeroParticles({ canvas, host, getReveal: () => reveal })
+          // Half the particles on phones and on low-core devices (often the same ones).
+          const light = window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4
+          instance = createHeroParticles({
+            canvas,
+            host,
+            getReveal: () => reveal,
+            ...(light && { ashCount: PARTICLES_LIGHT.ash, emberCount: PARTICLES_LIGHT.ember }),
+          })
           setReady(true)
         })
         .catch(() => {
@@ -359,7 +368,7 @@ export default function ForestHero() {
       data-mode={mode}
       data-particles={particleMode}
       style={{ '--split': `${100 - split}%` } as CSSProperties}
-      className="hero-lens-scope relative isolate h-svh min-h-[720px] overflow-hidden bg-charcoal text-ash-light"
+      className="hero-lens-scope relative isolate h-svh min-h-[720px] overflow-hidden short:min-h-[20rem]! bg-charcoal text-ash-light"
     >
       <p className="sr-only">
         {mode === 'lens'
@@ -377,9 +386,9 @@ export default function ForestHero() {
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
 
       {/* 6: headline, between mid and fg so the ferns overlap its letters */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[50%] md:bottom-[40%]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[50%] md:bottom-[40%] short:top-[5.25rem]! short:bottom-auto!">
         <div className="mx-auto w-full max-w-[86rem] px-4 md:max-w-[90rem] md:px-12">
-          <h1 id="forest-hero-title" data-reveal="lines" className="type-display-xl text-mist">
+          <h1 id="forest-hero-title" data-reveal="lines" className="type-display-xl text-mist short:text-[3.5rem]!">
             <Line>Every order</Line>{' '}
             <Line className="type-italic-line text-lichen">grows it back.</Line>
           </h1>
@@ -408,15 +417,18 @@ export default function ForestHero() {
       )}
 
       {mode === 'lens' ? (
-        /* Lens ring and tag, same centre and radius as the clip */
-        <div aria-hidden="true" className="hero-lens-ring pointer-events-none absolute rounded-full border border-lichen">
+        /* Lens ring, same centre and radius as the clip. Its tag rides the top of the ring but never goes up
+           under the header pills (hero-lens-tag clamps it). */
+        <>
+          <div aria-hidden="true" className="hero-lens-ring pointer-events-none absolute rounded-full border border-lichen" />
           <MonoLabel
             size="xs"
-            className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-lichen px-1.5 py-0.5 whitespace-nowrap text-fern"
+            aria-hidden="true"
+            className="hero-lens-tag pointer-events-none absolute rounded-xs bg-lichen px-1.5 py-0.5 whitespace-nowrap text-fern"
           >
             This slope · {plot.canopyBy}
           </MonoLabel>
-        </div>
+        </>
       ) : (
         /* Split line and tag, at the same --split as the clip */
         <div aria-hidden="true" className="hero-split-line pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-lichen">
@@ -432,15 +444,16 @@ export default function ForestHero() {
       {/* Top UI layer: body copy, HUD panels, footer line */}
       <div className="pointer-events-none absolute inset-0">
         <div className="relative mx-auto h-full w-full max-w-[86rem] px-4 md:max-w-[90rem] md:px-12">
-          <p className="type-body absolute top-[53%] max-w-[25rem] pr-4 text-ash-light md:top-[65%]">
+          <p className="type-body absolute top-[53%] max-w-[25rem] pr-4 text-ash-light md:top-[65%] short:top-[13rem]! short:max-w-[19rem]! short:text-[0.9375rem]!">
             <span aria-hidden="true" className="mr-2 inline-block size-1.5 -translate-y-0.5 rounded-full bg-ember align-middle" />
             Plants for your room, saplings for a burnt slope. Every order funds a square metre of replanting —{' '}
             {mode === 'lens' ? 'move the lens' : 'drag the line'} to see where it goes.
           </p>
 
           <PlotPanel />
+          <PlotPanelCompact />
 
-          <HudPanel data-reveal="fade" data-reveal-delay="0.55" className="pointer-events-auto absolute inset-x-4 bottom-4 md:inset-x-auto md:right-12 md:bottom-12 md:w-[22.5rem]">
+          <HudPanel data-reveal="fade" data-reveal-delay="0.55" className="pointer-events-auto absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] short:inset-x-auto short:right-[max(1rem,env(safe-area-inset-right))]! short:bottom-[max(1rem,env(safe-area-inset-bottom))]! short:w-[18rem]! short:p-3.5 md:inset-x-auto md:right-12 md:bottom-12 md:w-[22.5rem]">
             {mode === 'lens' ? (
               <p className="type-small text-ash-light">Your cursor is the lens. Inside it: this slope once the saplings take.</p>
             ) : (
@@ -455,7 +468,7 @@ export default function ForestHero() {
           <div className="absolute bottom-10 hidden items-center gap-10 text-ash-light [text-shadow:0_1px_10px_var(--color-charcoal)] lg:flex">
             <MonoLabel size="xs">{plot.coords}</MonoLabel>
             <MonoLabel size="xs">Field station 07</MonoLabel>
-            <Link to="/shop" className="pointer-events-auto rounded-xs transition-colors duration-200 hover:text-mist">
+            <Link to="/shop" className="tap-target pointer-events-auto rounded-xs transition-colors duration-200 hover:text-mist">
               <MonoLabel size="xs">
                 Scroll to shop <span aria-hidden="true">↓</span>
               </MonoLabel>
@@ -472,9 +485,13 @@ function SplitControl({ value, onChange }: { value: number; onChange: (v: number
   const id = useId()
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-lichen">
+      {/* One line at every width: the plot name drops out on small phones and in the narrower landscape panel. */}
+      <div className="flex items-baseline justify-between gap-3 whitespace-nowrap text-lichen">
         <MonoLabel size="xs">
-          Plot {plot.id} · {plot.name}
+          <span className="sm:hidden short:inline!">{plot.id}</span>
+          <span className="hidden sm:inline short:hidden!">
+            Plot {plot.id} · {plot.name}
+          </span>
         </MonoLabel>
         <MonoLabel size="xs" className="text-ash-light">
           {fmt(plot.planted)} / {fmt(plot.target)}
@@ -496,6 +513,41 @@ function SplitControl({ value, onChange }: { value: number; onChange: (v: number
         className="hero-range mt-2"
       />
     </div>
+  )
+}
+
+/**
+ * HUD 1, compact: title and progress only, for 768–1279 where the full panel would reach the headline.
+ * Top right, under the header; hidden on short landscape screens where the headline needs the height.
+ */
+function PlotPanelCompact() {
+  const pct = Math.round(plotProgress(plot) * 100)
+  return (
+    <HudPanel
+      as="aside"
+      data-reveal="fade"
+      data-reveal-delay="0.45"
+      aria-label={`Field plot ${plot.id}`}
+      className="pointer-events-auto absolute top-24 right-12 hidden w-64 p-3.5 md:[@media(min-height:40rem)]:block xl:hidden!"
+    >
+      <div className="flex items-center justify-between text-lichen">
+        <MonoLabel size="xs">Field plot {plot.id}</MonoLabel>
+        <MonoLabel size="xs" className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-lichen" />
+          Live
+        </MonoLabel>
+      </div>
+      <p className="mt-1.5 font-display text-lg leading-tight font-normal text-mist">{plot.name}</p>
+      <dl className="mt-3 grid grid-cols-[1fr_auto] items-baseline">
+        <MonoLabel as="dt" size="xs" className="text-on-dark-muted">Planted</MonoLabel>
+        <dd className="type-mono-xs text-mist">
+          {fmt(plot.planted)} / {fmt(plot.target)}
+        </dd>
+        <dd aria-hidden="true" className="col-span-2 mt-2 h-0.5 bg-hairline-dark">
+          <div className="h-full bg-lichen" style={{ width: `${pct}%` }} />
+        </dd>
+      </dl>
+    </HudPanel>
   )
 }
 

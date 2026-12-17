@@ -93,7 +93,7 @@ export function CartLineItem({ line, onRemove, onNavigate }: CartLineItemProps) 
             <Link
               to={`/shop/${line.slug}`}
               onClick={onNavigate}
-              className="transition-colors duration-200 hover:text-moss"
+              className="tap-target transition-colors duration-200 hover:text-moss"
             >
               {line.plant.name.join(' ')}
             </Link>
@@ -219,7 +219,8 @@ export function CartConfirmation({ order, headingRef, onNavigate, onClose }: Car
       <p className="type-body text-soot">
         No payment was taken. The order is saved in this browser, and the trees are waiting on your plot.
       </p>
-      <div className="flex gap-2">
+      {/* Wraps under 360: both buttons keep their full labels. */}
+      <div className="flex flex-wrap gap-2">
         <PillButton to="/my-forest" variant="dark" size="lg" arrow onClick={onNavigate} className="flex-1">
           See my forest
         </PillButton>

@@ -83,7 +83,7 @@ function UndoToast({ removed, onUndo, onExpire }: { removed: RemovedLine; onUndo
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false)
       }}
-      className="absolute inset-x-5 bottom-4 z-10 flex animate-fade-in items-center justify-between gap-3 rounded-panel bg-charcoal py-1 pr-1 pl-4 text-mist shadow-popover md:inset-x-7"
+      className="absolute inset-x-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex animate-fade-in items-center justify-between gap-3 rounded-panel bg-charcoal py-1 pr-1 pl-4 text-mist shadow-popover md:inset-x-7"
     >
       <p className="min-w-0 truncate type-small">Removed {lineName(removed.line)}</p>
       <button
@@ -175,7 +175,8 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="absolute inset-0 flex flex-col bg-mist text-charcoal md:left-auto md:w-115 md:border-l md:border-hairline"
+        data-lenis-prevent
+        className="absolute inset-0 flex flex-col short:overflow-y-auto short:overscroll-contain bg-mist pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-charcoal md:left-auto md:w-115 md:border-l md:border-hairline md:pl-0"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-hairline px-5 py-5 md:px-7 md:py-6">
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className="font-display text-[2rem] leading-none font-normal outline-none">
@@ -195,14 +196,15 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* Phones on their side: the panel scrolls as one, so the summary never squeezes the items. */}
+        <div className="relative flex min-h-0 flex-1 flex-col short:min-h-fit short:flex-none">
           {removed && !order && <UndoToast removed={removed} onUndo={onUndo} onExpire={onExpire} />}
           {order ? (
             <CartConfirmation order={order} headingRef={confirmRef} onNavigate={closeCart} onClose={closeCart} />
           ) : lines.length === 0 ? (
             <CartEmpty onNavigate={closeCart} />
           ) : (
-            <ul data-lenis-prevent className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 pb-20 md:px-7">
+            <ul data-lenis-prevent className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-6 pb-20 md:px-7 short:overflow-visible">
               {lines.map((line) => (
                 <CartLineItem key={`${line.slug}|${line.size}`} line={line} onRemove={onRemove} onNavigate={closeCart} />
               ))}
@@ -211,7 +213,7 @@ export default function CartDrawer() {
         </div>
 
         {lines.length > 0 && !order && (
-          <div className="flex shrink-0 flex-col gap-4 border-t border-hairline px-5 py-5 md:px-7 md:py-6">
+          <div className="flex shrink-0 flex-col gap-4 border-t border-hairline px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-7 md:pt-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <TreesMeter trees={totals.trees} groundM2={totals.groundM2} plot={PLOT_ID} />
             <dl className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between">

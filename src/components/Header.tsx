@@ -86,7 +86,7 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'type-small inline-flex h-9 items-center rounded-full px-3 font-medium whitespace-nowrap transition-colors duration-200 lg:px-4',
+                      'type-small inline-flex h-9 items-center pointer-coarse:h-11 rounded-full px-3 font-medium whitespace-nowrap transition-colors duration-200 lg:px-4',
                       isActive
                         ? dark
                           ? 'bg-mist text-charcoal'

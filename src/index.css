@@ -9,6 +9,9 @@
 /* Lenis: html.lenis height, lenis-stopped clip, overscroll containment on [data-lenis-prevent]. */
 @import 'lenis/dist/lenis.css';
 
+/* Phones on their side: little height, so heroes and drawers lay out for it (short:...). */
+@custom-variant short (@media (orientation: landscape) and (max-height: 30rem));
+
 /*
   Design tokens — mirror CLAUDE.md exactly. Don't add other greens.
   Lichen is for dark grounds only (fails contrast on mist).
@@ -311,6 +314,11 @@
   cursor: pointer;
   touch-action: pan-y;
 
+  /* A 44px touch target; the track stays a 2px line. */
+  @media (pointer: coarse) {
+    height: 2.75rem;
+  }
+
   &::-webkit-slider-runnable-track {
     height: 2px;
     border-radius: 1px;
@@ -345,6 +353,15 @@
 }
 @utility hero-lens-clip {
   clip-path: var(--lens);
+}
+/*
+  The lens tag rides the top of the ring, but stays below the floating header pills (top ≥ 6rem) and
+  inside the frame horizontally, wherever the cursor takes the lens.
+*/
+@utility hero-lens-tag {
+  left: clamp(5.5rem, var(--lens-x), calc(100% - 5.5rem));
+  top: max(6rem, calc(var(--lens-y) - var(--lens-r)));
+  translate: -50% -50%;
 }
 @utility hero-lens-ring {
   left: var(--lens-x);
@@ -535,4 +552,35 @@
   .js-reveal [data-page-shell] main [data-reveal='group']:not([data-reveal-armed]) [data-reveal-item] {
     opacity: 0;
   }
+}
+
+/*
+  Touch target: an invisible hit area of at least 44 × 44 px around a small link (card titles, breadcrumb,
+  cart item names), without changing its size in the layout.
+*/
+@utility tap-target {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% -50%;
+  }
+}
+
+/* A horizontal scroller whose ends fade out (phone filter pills). Mask only: no colour involved. */
+@utility edge-fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 2rem), transparent);
+}
+
+/*
+  The frozen header (page transition) shows no active pill: only the new header's pill is current, so two
+  pills are never highlighted at once. Unlayered, so it beats the pill's utility classes.
+*/
+.page-snapshot header nav [aria-current='page'] {
+  background-color: transparent;
+  color: inherit;
 }

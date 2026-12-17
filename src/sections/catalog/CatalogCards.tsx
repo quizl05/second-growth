@@ -41,7 +41,7 @@ export function ProductCard({ plant, eager = false }: { plant: Plant; eager?: bo
       <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-[1.375rem] leading-tight font-normal md:text-2xl">
-            <Link to={plantHref(plant)} className="transition-colors duration-200 hover:text-moss">
+            <Link to={plantHref(plant)} className="tap-target transition-colors duration-200 hover:text-moss">
               {name}
             </Link>
           </h2>

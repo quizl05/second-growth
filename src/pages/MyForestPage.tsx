@@ -8,6 +8,7 @@ import GrowthStages from '../sections/my-forest/GrowthStages.tsx'
 import MyForestHero, { EmptyForestHero } from '../sections/my-forest/MyForestHero.tsx'
 import OrderHistory from '../sections/my-forest/OrderHistory.tsx'
 import { resetMyForest, useMyForestRecord } from '../state/myForestStore.ts'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.ts'
 
 const treesWord = (n: number) => (n === 1 ? 'tree' : 'trees')
 
@@ -19,13 +20,7 @@ export default function MyForestPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  useEffect(() => {
-    const previous = document.title
-    document.title = 'My forest — Second Growth'
-    return () => {
-      document.title = previous
-    }
-  }, [])
+  useDocumentTitle('My forest')
 
   // Arriving from "Plant a tree": confirm once, then drop the flag so a reload doesn't repeat it.
   const planted = (location.state as { planted?: boolean } | null)?.planted === true

@@ -68,6 +68,6 @@ Slugs: monstera, scots-pine, silver-birch, rowan, english-oak, norway-spruce, la
 - [x] 11. My forest page
 - [x] 12. Lenis smooth scroll + GSAP ScrollTrigger sync
 - [x] 13. Page transitions + scroll reveals
-- [ ] 14. Mobile pass (390, 360, 768, landscape)
+- [x] 14. Mobile pass (390, 360, 768, landscape)
 - [ ] 15. Reduced motion + accessibility pass
 - [ ] 16. Performance (image sizes, lazy loading, Lighthouse) + deploy prep

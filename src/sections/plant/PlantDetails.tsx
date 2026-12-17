@@ -50,7 +50,7 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap gap-x-2 type-mono text-moss">
           <li>
-            <Link to={shopHref()} className="underline-offset-4 transition-colors duration-200 hover:text-charcoal hover:underline">
+            <Link to={shopHref()} className="tap-target underline-offset-4 transition-colors duration-200 hover:text-charcoal hover:underline">
               Shop
             </Link>
           </li>
@@ -92,9 +92,12 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
                 onChange={() => setSizeIndex(i)}
                 className="sr-only"
               />
+              {/* Stacked, so the price and tree count never wrap inside a narrow button (phones, 1024). */}
               <span className="type-small font-medium">{s.label}</span>
-              <span className="type-mono normal-case text-olive">
-                {formatPrice(s.price)} · {sizeUnitLabel(s)}
+              <span className="type-mono whitespace-nowrap normal-case text-olive">
+                {formatPrice(s.price)}
+                <span className="sr-only">, </span>
+                <span className="block text-moss">{sizeUnitLabel(s)}</span>
               </span>
             </label>
           ))}

@@ -29,6 +29,7 @@ import { FIELD_IDS, CertificateStep, PlotStep, ReviewStep, TreesStep } from '../
 import PlotAside from '../sections/plant-flow/PlotAside.tsx'
 import { nextCertificate } from '../lib/myForest.ts'
 import { loadMyForest, recordForestOrder } from '../state/myForestStore.ts'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.ts'
 
 const SLIDE_PX = 40
 const SLIDE_S = 0.35
@@ -137,13 +138,7 @@ export default function PlantATreePage() {
   const certificate = useMemo(() => nextCertificate(plot, loadMyForest()), [plot])
   const errors: StepErrors = attempted === step ? validateStep(step, draft) : {}
 
-  useEffect(() => {
-    const previous = document.title
-    document.title = `Plant a tree, step ${step} of ${LAST_STEP} — Second Growth`
-    return () => {
-      document.title = previous
-    }
-  }, [step])
+  useDocumentTitle(`Plant a tree, step ${step} of ${LAST_STEP}`)
 
   // Step change: the content slides in from the side it came from (fade only with reduced motion),
   // and focus moves to the new step's heading.

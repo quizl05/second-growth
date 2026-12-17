@@ -152,7 +152,7 @@ export default function ListboxSelect<T extends string>({
         onClick={() => (open ? close(false) : openAt(selectedIndex))}
         onKeyDown={onButtonKeyDown}
         className={cn(
-          'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border pr-3.5 pl-4.5 type-small whitespace-nowrap',
+          'inline-flex h-10 cursor-pointer items-center gap-1.5 pointer-coarse:h-11 rounded-full border pr-3.5 pl-4.5 type-small whitespace-nowrap',
           'transition-[background-color,color,border-color] duration-200 ease-out',
           picked
             ? 'border-charcoal bg-charcoal text-mist hover:border-soot hover:bg-soot'
@@ -179,7 +179,7 @@ export default function ListboxSelect<T extends string>({
             if (!rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false)
           }}
           className={cn(
-            'absolute top-[calc(100%+0.5rem)] left-0 z-30 max-h-[min(20rem,60dvh)] min-w-60 overflow-y-auto',
+            'absolute top-[calc(100%+0.5rem)] left-0 z-30 max-h-[min(20rem,60dvh)] w-max min-w-60 max-w-[calc(100vw-2rem)] overflow-y-auto',
             'rounded-panel border border-hairline bg-mist p-1.5 shadow-popover outline-none',
             'animate-fade-in',
           )}
@@ -196,7 +196,7 @@ export default function ListboxSelect<T extends string>({
                 onPointerMove={() => setActive(i)}
                 onClick={() => choose(i)}
                 className={cn(
-                  'flex cursor-pointer items-center justify-between gap-4 rounded-[3px] px-3 py-2.5 type-small',
+                  'flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-[3px] px-3 py-2.5 type-small pointer-coarse:min-h-11',
                   i === active ? 'bg-haze text-charcoal' : 'text-soot',
                 )}
               >

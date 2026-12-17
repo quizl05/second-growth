@@ -25,7 +25,7 @@ export default function Toast({ toast, onDone }: { toast: { text: string; key: n
   }, [toast, held, onDone])
 
   return createPortal(
-    <div role="status" aria-live="polite" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
+    <div role="status" aria-live="polite" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-50 flex justify-center">
       {toast && (
         <p
           key={toast.key}

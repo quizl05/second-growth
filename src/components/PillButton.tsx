@@ -39,8 +39,8 @@ const variants: Record<PillVariant, string> = {
 }
 
 const sizes: Record<PillSize, string> = {
-  sm: 'h-8 px-4 text-[0.8125rem]',
-  md: 'h-10 px-5 type-small',
+  sm: 'h-8 px-4 text-[0.8125rem] pointer-coarse:h-11',
+  md: 'h-10 px-5 type-small pointer-coarse:h-11',
   lg: 'h-13 px-6 type-body',
 }
 

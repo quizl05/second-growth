@@ -11,6 +11,7 @@ import { getPlot, plants, plotProgress } from '../lib/content.ts'
 import { rememberShopQuery } from '../lib/shopQuery.ts'
 import CatalogFilterBar from '../sections/catalog/CatalogFilterBar.tsx'
 import { FeaturedCard, PlantTreeCard, ProductCard } from '../sections/catalog/CatalogCards.tsx'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.ts'
 
 gsap.registerPlugin(Flip)
 
@@ -75,6 +76,7 @@ function useFlipResults(queryKey: string, reduced: boolean) {
 }
 
 export default function ShopPage() {
+  useDocumentTitle('Shop')
   const [params, setParams] = useSearchParams()
   const reduced = usePrefersReducedMotion()
   const allRef = useRef<HTMLButtonElement>(null)
