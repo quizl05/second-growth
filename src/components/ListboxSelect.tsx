@@ -161,7 +161,7 @@ export default function ListboxSelect<T extends string>({
       >
         <span>{buttonText}</span>
         <ChevronDownIcon
-          className={cn('size-3.5 transition-transform duration-200 ease-out', open && 'rotate-180')}
+          className={cn('size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none', open && 'rotate-180')}
         />
       </button>
 

@@ -16,7 +16,6 @@ export default function Logo({ look, showTag = true, onClick, className }: LogoP
     <Link
       to="/"
       onClick={onClick}
-      aria-label="Second Growth, home"
       className={cn(
         'inline-flex h-11 items-center gap-3 rounded-full whitespace-nowrap transition-colors duration-200',
         look === 'pill' && 'bg-mist px-5 text-charcoal',
@@ -26,8 +25,9 @@ export default function Logo({ look, showTag = true, onClick, className }: LogoP
       )}
     >
       <span className="font-display text-[1.375rem] leading-none font-normal tracking-[-0.01em] italic">Second Growth</span>
+      <span className="sr-only">, home</span>
       {showTag && (
-        <MonoLabel size="xs" className={cn('hidden lg:inline', look === 'plain-dark' ? 'text-on-dark-muted' : 'text-moss')}>
+        <MonoLabel size="xs" aria-hidden="true" className={cn('hidden lg:inline', look === 'plain-dark' ? 'text-on-dark-muted' : 'text-moss')}>
           Est. after the fire
         </MonoLabel>
       )}

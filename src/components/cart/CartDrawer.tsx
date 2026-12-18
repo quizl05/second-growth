@@ -83,7 +83,7 @@ function UndoToast({ removed, onUndo, onExpire }: { removed: RemovedLine; onUndo
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false)
       }}
-      className="absolute inset-x-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex animate-fade-in items-center justify-between gap-3 rounded-panel bg-charcoal py-1 pr-1 pl-4 text-mist shadow-popover md:inset-x-7"
+      className="ground-dark absolute inset-x-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex animate-fade-in items-center justify-between gap-3 rounded-panel bg-charcoal py-1 pr-1 pl-4 text-mist shadow-popover md:inset-x-7"
     >
       <p className="min-w-0 truncate type-small">Removed {lineName(removed.line)}</p>
       <button

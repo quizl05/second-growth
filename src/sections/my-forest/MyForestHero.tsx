@@ -133,7 +133,7 @@ function Sensors({ summary }: { summary: ForestSummary }) {
       <dl className="mt-3 flex flex-col gap-2.5 type-mono">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
-            <dt className="text-on-dark-muted">{label}</dt>
+            <dt className="text-on-dark-muted md:text-ash-light">{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}

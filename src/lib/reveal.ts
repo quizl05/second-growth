@@ -181,7 +181,15 @@ export function armReveals(root: HTMLElement): () => void {
   })
   resize.observe(root)
 
+  // Reduced motion switched on while the page is open: drop every pending reveal, so nothing waits hidden.
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const onMotionChange = () => {
+    if (reducedQuery.matches) pageCtx.revert()
+  }
+  reducedQuery.addEventListener('change', onMotionChange)
+
   return () => {
+    reducedQuery.removeEventListener('change', onMotionChange)
     window.clearTimeout(refreshTimer)
     resize.disconnect()
     mutations.disconnect()

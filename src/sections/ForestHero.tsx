@@ -41,6 +41,7 @@ const SPLIT_DEFAULT = 55
 /** Half of heroParticles' defaults (250 ash, 24 embers). */
 const PARTICLES_LIGHT = { ash: 125, ember: 12 }
 const SPLIT_DEFAULT_REDUCED = 50
+const lensValueText = (x: number) => `Lens ${x}% across the slope, showing it regrown as it should look by ${plot.canopyBy}`
 
 /**
  * lens  — mouse / trackpad with motion allowed: circular lens follows the cursor, layers parallax.
@@ -57,6 +58,8 @@ function useLensInteraction(
   enabled: boolean,
   /** Shared with the particle shader, which reads it every frame. */
   reveal: RevealState,
+  /** Keyboard alternative: a focusable slider that walks the lens across the slope. */
+  sliderRef: RefObject<HTMLElement | null>,
 ) {
   useGSAP(
     () => {
@@ -137,11 +140,61 @@ function useLensInteraction(
         onLeave()
       }
 
+      // Keyboard: the slider puts the lens at a share of the width, at rest height, full size.
+      const slider = sliderRef.current
+      let keyX = LENS_REST.x
+      let keyActive = false
+      const describe = () => {
+        if (!slider) return
+        slider.setAttribute('aria-valuenow', String(keyX))
+        slider.setAttribute('aria-valuetext', lensValueText(keyX))
+      }
+      const placeByKey = () => {
+        keyActive = true
+        inside = true
+        toScale(1)
+        toX(keyX)
+        toY(LENS_REST.y)
+        const nx = keyX / 50 - 1
+        for (const m of movers) {
+          m.x(-nx * m.max)
+          m.y(0)
+        }
+        describe()
+      }
+      const onSliderKey = (e: KeyboardEvent) => {
+        const step: Record<string, number> = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 20, PageDown: -20 }
+        let next = keyX
+        if (e.key in step) next = keyX + step[e.key]
+        else if (e.key === 'Home') next = 0
+        else if (e.key === 'End') next = 100
+        else return
+        e.preventDefault()
+        keyX = Math.min(100, Math.max(0, next))
+        placeByKey()
+      }
+      const onSliderFocus = () => {
+        // Only a keyboard focus moves the lens; a click on the page that lands focus here does not.
+        if (slider?.matches(':focus-visible')) placeByKey()
+      }
+      const onSliderBlur = () => {
+        if (!keyActive) return
+        keyActive = false
+        if (!last) onLeave()
+      }
+      describe()
+      slider?.addEventListener('keydown', onSliderKey)
+      slider?.addEventListener('focus', onSliderFocus)
+      slider?.addEventListener('blur', onSliderBlur)
+
       el.addEventListener('pointerenter', onMove)
       el.addEventListener('pointermove', onMove)
       el.addEventListener('pointerleave', onPointerLeave)
       window.addEventListener('scroll', onScroll, { passive: true })
       return () => {
+        slider?.removeEventListener('keydown', onSliderKey)
+        slider?.removeEventListener('focus', onSliderFocus)
+        slider?.removeEventListener('blur', onSliderBlur)
         window.removeEventListener('scroll', onScroll)
         el.removeEventListener('pointerenter', onMove)
         el.removeEventListener('pointermove', onMove)
@@ -350,7 +403,8 @@ export default function ForestHero() {
     reveal.lensScale = LENS_REST.scale
   }
 
-  useLensInteraction(sectionRef, mode === 'lens', reveal)
+  const lensSliderRef = useRef<HTMLDivElement>(null)
+  useLensInteraction(sectionRef, mode === 'lens', reveal, lensSliderRef)
   useLensMask(sectionRef, mode === 'lens')
   useOffscreenFlag(sectionRef)
 
@@ -368,7 +422,7 @@ export default function ForestHero() {
       data-mode={mode}
       data-particles={particleMode}
       style={{ '--split': `${100 - split}%` } as CSSProperties}
-      className="hero-lens-scope relative isolate h-svh min-h-[720px] overflow-hidden short:min-h-[20rem]! bg-charcoal text-ash-light"
+      className="ground-dark hero-lens-scope relative isolate h-svh min-h-[720px] overflow-hidden short:min-h-[20rem]! bg-charcoal text-ash-light"
     >
       <p className="sr-only">
         {mode === 'lens'
@@ -398,6 +452,11 @@ export default function ForestHero() {
       {/* 7–8: foregrounds */}
       <Layer src={burntFg} depth="fg" eager />
       <Layer src={regrownFg} depth="fg" eager lens />
+      {/* From 1024 the mono coordinates line sits on the foreground rock: a low fade above the fg keeps it AA. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-36 bg-linear-to-t from-charcoal/45 to-transparent lg:block"
+      />
 
       {/* 9–10: particles — ash and embers in the burnt area, pollen where it has regrown */}
       {particleMode === 'webgl' ? (
@@ -444,7 +503,7 @@ export default function ForestHero() {
       {/* Top UI layer: body copy, HUD panels, footer line */}
       <div className="pointer-events-none absolute inset-0">
         <div className="relative mx-auto h-full w-full max-w-[86rem] px-4 md:max-w-[90rem] md:px-12">
-          <p className="type-body absolute top-[53%] max-w-[25rem] pr-4 text-ash-light md:top-[65%] short:top-[13rem]! short:max-w-[19rem]! short:text-[0.9375rem]!">
+          <p className="type-body text-halo absolute top-[53%] max-w-[25rem] pr-4 text-ash-light md:top-[65%] short:top-[13rem]! short:max-w-[19rem]! short:text-[0.9375rem]!">
             <span aria-hidden="true" className="mr-2 inline-block size-1.5 -translate-y-0.5 rounded-full bg-ember align-middle" />
             Plants for your room, saplings for a burnt slope. Every order funds a square metre of replanting —{' '}
             {mode === 'lens' ? 'move the lens' : 'drag the line'} to see where it goes.
@@ -455,7 +514,22 @@ export default function ForestHero() {
 
           <HudPanel data-reveal="fade" data-reveal-delay="0.55" className="pointer-events-auto absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] short:inset-x-auto short:right-[max(1rem,env(safe-area-inset-right))]! short:bottom-[max(1rem,env(safe-area-inset-bottom))]! short:w-[18rem]! short:p-3.5 md:inset-x-auto md:right-12 md:bottom-12 md:w-[22.5rem]">
             {mode === 'lens' ? (
-              <p className="type-small text-ash-light">Your cursor is the lens. Inside it: this slope once the saplings take.</p>
+              <>
+                <p className="type-small text-ash-light">Your cursor is the lens. Inside it: this slope once the saplings take.</p>
+                {/* Keyboard alternative to the cursor: visually hidden; while focused the lens ring shows the focus. */}
+                <div
+                  ref={lensSliderRef}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Lens position"
+                  aria-orientation="horizontal"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={LENS_REST.x}
+                  aria-valuetext={lensValueText(LENS_REST.x)}
+                  className="hero-lens-key sr-only"
+                />
+              </>
             ) : (
               <SplitControl value={split} onChange={setSplit} />
             )}
@@ -465,7 +539,7 @@ export default function ForestHero() {
           </HudPanel>
 
           {/* Sits on bright rock: ash light with a soft charcoal shadow keeps it legible. */}
-          <div className="absolute bottom-10 hidden items-center gap-10 text-ash-light [text-shadow:0_1px_10px_var(--color-charcoal)] lg:flex">
+          <div className="absolute bottom-10 hidden items-center gap-10 text-ash-light text-halo lg:flex">
             <MonoLabel size="xs">{plot.coords}</MonoLabel>
             <MonoLabel size="xs">Field station 07</MonoLabel>
             <Link to="/shop" className="tap-target pointer-events-auto rounded-xs transition-colors duration-200 hover:text-mist">
@@ -539,7 +613,7 @@ function PlotPanelCompact() {
       </div>
       <p className="mt-1.5 font-display text-lg leading-tight font-normal text-mist">{plot.name}</p>
       <dl className="mt-3 grid grid-cols-[1fr_auto] items-baseline">
-        <MonoLabel as="dt" size="xs" className="text-on-dark-muted">Planted</MonoLabel>
+        <MonoLabel as="dt" size="xs" className="text-ash-light">Planted</MonoLabel>
         <dd className="type-mono-xs text-mist">
           {fmt(plot.planted)} / {fmt(plot.target)}
         </dd>
@@ -575,15 +649,15 @@ function PlotPanel() {
       <Hairline tone="dark" className="my-3" />
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
         <div>
-          <MonoLabel as="dt" size="xs" className="text-on-dark-muted">Area</MonoLabel>
+          <MonoLabel as="dt" size="xs" className="text-ash-light">Area</MonoLabel>
           <dd className="mt-1 font-mono text-[0.9375rem] text-mist">{plot.areaHa} ha</dd>
         </div>
         <div>
-          <MonoLabel as="dt" size="xs" className="text-on-dark-muted">Canopy by</MonoLabel>
+          <MonoLabel as="dt" size="xs" className="text-ash-light">Canopy by</MonoLabel>
           <dd className="mt-1 font-mono text-[0.9375rem] text-mist">{plot.canopyBy}</dd>
         </div>
         <div className="col-span-2 grid grid-cols-[1fr_auto] items-baseline">
-          <MonoLabel as="dt" size="xs" className="text-on-dark-muted">Planted</MonoLabel>
+          <MonoLabel as="dt" size="xs" className="text-ash-light">Planted</MonoLabel>
           <dd className="type-mono-xs text-mist">
             {fmt(plot.planted)} / {fmt(plot.target)}
           </dd>
@@ -594,7 +668,7 @@ function PlotPanel() {
       </dl>
       <Hairline tone="dark" className="my-3" />
       <p className="type-mono-xs text-ash-light">
-        <span className="text-on-dark-muted">Species</span>&nbsp; {plot.species.join(' · ')}
+        <span className="text-ash-light">Species</span>&nbsp; {plot.species.join(' · ')}
       </p>
     </HudPanel>
   )

@@ -11,7 +11,8 @@ import { CART_DRAWER_ID } from './cart/CartDrawer.tsx'
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery.ts'
 import { useCart } from '../state/cartContext.ts'
 
-const cartLabel = (count: number) => `Cart, ${count} ${count === 1 ? 'item' : 'items'}`
+/** Read as "Cart, N items": the visible text plus screen-reader-only words around the count. */
+const itemsWord = (count: number) => (count === 1 ? 'item' : 'items')
 
 /** A small pop on the cart count whenever something is added (none with reduced motion). */
 function useBadgePop(addCount: number) {
@@ -35,7 +36,7 @@ function useBadgePop(addCount: number) {
 const shell: Record<HeaderLook, string> = {
   float: 'absolute inset-x-0 top-0 z-40 pt-4 md:pt-6',
   bar: 'relative z-40 border-b border-hairline bg-mist text-charcoal',
-  'bar-dark': 'relative z-40 border-b border-hairline-dark bg-charcoal text-ash-light',
+  'bar-dark': 'ground-dark relative z-40 border-b border-hairline-dark bg-charcoal text-ash-light',
 }
 
 /** Site header. Its look follows the route: pills over photography, a bar on mist or charcoal. */
@@ -50,7 +51,6 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
   const { desktopRef, mobileRef } = useBadgePop(addCount)
   const cartButton = {
     onClick: openCart,
-    'aria-label': cartLabel(count),
     'aria-haspopup': 'dialog' as const,
     'aria-expanded': cartOpen,
     'aria-controls': CART_DRAWER_ID,
@@ -117,14 +117,16 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
             )}
           >
             <BagIcon className="size-4" />
-            <span className="type-small font-medium">Cart</span>
+            <span className="type-small font-medium">
+              Cart<span className="sr-only">,</span>
+            </span>{' '}
             <span
               ref={desktopRef}
-              aria-hidden="true"
               className="type-mono-xs inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-lichen px-1.5 tracking-normal text-fern"
             >
               {count}
             </span>
+            <span className="sr-only"> {itemsWord(count)}</span>
           </button>
 
           {/* Mobile: cart circle + menu button */}
@@ -137,7 +139,9 @@ export default function Header({ look: lookOverride }: { look?: HeaderLook }) {
               dark ? 'border-ash-light/30 text-ash-light' : 'border-charcoal bg-charcoal text-mist',
             )}
           >
+            <span className="sr-only">Cart, </span>
             {count}
+            <span className="sr-only"> {itemsWord(count)}</span>
           </button>
           <button
             type="button"

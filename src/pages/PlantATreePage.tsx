@@ -65,7 +65,7 @@ function StepRail({ step, maxStep, onGo }: { step: StepNumber; maxStep: StepNumb
                   'min-h-11 w-full border-b-2 px-1 py-3 text-left transition-colors duration-200 ease-out xl:border-b-0 xl:border-l-2 xl:px-4',
                   current && 'border-lichen text-mist',
                   !current && reachable && 'cursor-pointer border-soot hover:border-ash hover:text-mist',
-                  !current && (done ? 'text-ash-light' : reachable ? 'text-ash' : 'cursor-not-allowed border-soot text-ash/50'),
+                  !current && (done ? 'text-ash-light' : reachable ? 'text-ash' : 'cursor-not-allowed border-soot text-ash'),
                 )}
               >
                 {pad2(n)} · {label}
@@ -89,17 +89,17 @@ function MobileProgress({ step, onBack }: { step: StepNumber; onBack: () => void
             type="button"
             onClick={onBack}
             aria-label={`Back to step ${step - 1}, ${stepLabel((step - 1) as StepNumber)}`}
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-hairline-dark transition-colors duration-200 hover:border-ash"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline-dark transition-colors duration-200 hover:border-ash"
           >
             <ChevronLeftIcon className="size-4" />
           </button>
         ) : (
-          <span className="size-11" aria-hidden="true" />
+          <span className="size-11 shrink-0" aria-hidden="true" />
         )}
         <p className="type-mono text-on-dark-muted">
           Step {pad2(step)} / {pad2(LAST_STEP)} · {stepLabel(step)}
         </p>
-        <span className="size-11" aria-hidden="true" />
+        <span className="size-11 shrink-0" aria-hidden="true" />
       </div>
       <div aria-hidden="true" className="mt-3 grid grid-cols-4 gap-1">
         {STEPS.map((label, i) => (
@@ -203,7 +203,7 @@ export default function PlantATreePage() {
   const stepProps = { draft, update, errors, headingRef }
 
   return (
-    <div className="min-h-[calc(100dvh-4.5rem)] bg-charcoal text-ash-light">
+    <div className="ground-dark min-h-[calc(100dvh-4.5rem)] bg-charcoal text-ash-light">
       {/*
         < 768   one column: progress bar, plot image, step.
         768+    step tabs on top, the step, the plot aside under it (image and figures side by side).

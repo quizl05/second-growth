@@ -18,7 +18,7 @@ export default function Placeholder({ route, title, tone = 'light', underFloatin
       className={cn(
         'min-h-[calc(100dvh-4.5rem)] px-4 pb-8 md:px-12',
         underFloatingHeader ? 'min-h-dvh pt-28' : 'pt-8',
-        tone === 'dark' && 'bg-charcoal text-ash-light',
+        tone === 'dark' && 'ground-dark bg-charcoal text-ash-light',
         tone === 'light' && 'bg-mist text-charcoal',
         tone === 'photo' && 'bg-ash text-charcoal',
       )}

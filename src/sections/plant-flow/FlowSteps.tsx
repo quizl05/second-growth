@@ -31,9 +31,9 @@ export interface StepProps {
   headingRef: Ref<HTMLHeadingElement>
 }
 
-/** Same ring as the global :focus-visible, for labels wrapping a visually hidden radio. */
+/** Same ring as the global :focus-visible on a dark ground, for labels wrapping a visually hidden radio. */
 const radioFocus =
-  'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-charcoal has-focus-visible:shadow-[0_0_0_2px_var(--color-mist)]'
+  'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lichen has-focus-visible:shadow-[0_0_0_2px_var(--color-charcoal)]'
 
 const trees = (n: number) => `${n} ${n === 1 ? 'TREE' : 'TREES'}`
 
@@ -49,10 +49,10 @@ function StepHeading({ first, second, headingRef }: { first: string; second: str
   )
 }
 
+/** Always in the DOM as a polite live region, so an error is announced the moment it appears. */
 function FieldError({ id, children }: { id: string; children?: string }) {
-  if (!children) return null
   return (
-    <p id={id} className="type-small text-ember">
+    <p id={id} aria-live="polite" className={cn('type-small text-ember', !children && 'sr-only')}>
       {children}
     </p>
   )
@@ -64,7 +64,7 @@ export function PlotStep({ draft, update, headingRef }: StepProps) {
   return (
     <>
       <StepHeading first="Pick a plot" second="to bring back." headingRef={headingRef} />
-      <fieldset className="min-w-0">
+      <fieldset role="radiogroup" className="min-w-0">
         <legend className="sr-only">Plot</legend>
         <div data-reveal="group" className="@container/plots grid grid-cols-2 gap-3 md:gap-4">
           {plots.map((p) => {
@@ -131,7 +131,7 @@ export function TreesStep({ draft, update, errors, headingRef }: StepProps) {
   return (
     <>
       <StepHeading first="How many" second="trees?" headingRef={headingRef} />
-      <fieldset className="min-w-0" aria-describedby={errors.trees ? errorId : undefined}>
+      <fieldset role="radiogroup" className="min-w-0" aria-describedby={errors.trees ? errorId : undefined}>
         <legend className="sr-only">Amount</legend>
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
           {donationAmounts.map((eur) => (

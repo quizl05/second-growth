@@ -57,7 +57,7 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
       aria-modal="true"
       aria-label="Menu"
       data-lenis-prevent
-      className="animate-fade-in fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-charcoal pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-ash-light"
+      className="ground-dark animate-fade-in fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-charcoal pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-ash-light"
     >
       <Container className="flex items-center justify-between pt-4">
         <Logo look="plain-dark" showTag={false} onClick={onClose} />

@@ -56,15 +56,16 @@ export function ProductCard({ plant, eager = false }: { plant: Plant; eager?: bo
       <button
         type="button"
         onClick={() => add(plant.slug, size.label) && flash()}
-        aria-label={`Add ${name}, ${size.label}, to cart`}
         className="mt-auto inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-charcoal bg-transparent type-small font-medium transition-[background-color,color] duration-200 ease-out hover:bg-charcoal hover:text-mist active:translate-y-px motion-reduce:active:translate-y-0"
       >
         {added ? (
           <>
-            Added <CheckIcon className="size-3.5" />
+            Added<span className="sr-only">: {name}, {size.label}</span> <CheckIcon className="size-3.5" />
           </>
         ) : (
-          'Add to cart'
+          <>
+            Add to cart<span className="sr-only">: {name}, {size.label}</span>
+          </>
         )}
       </button>
     </article>
@@ -79,7 +80,7 @@ export function FeaturedCard({ plant }: { plant: Plant }) {
     <article
       data-flip-id={plant.slug}
       data-reveal-item=""
-      className="group/card col-span-2 flex min-w-0 flex-col overflow-hidden rounded-card bg-olive text-mist md:row-span-2"
+      className="ground-dark group/card col-span-2 flex min-w-0 flex-col overflow-hidden rounded-card bg-olive text-mist md:row-span-2"
     >
       <div
         className="relative min-h-96 flex-1 overflow-hidden bg-fern bg-cover bg-center md:min-h-120"
@@ -114,8 +115,8 @@ export function FeaturedCard({ plant }: { plant: Plant }) {
             <span className="sr-only">Price </span>
             {formatPrice(size.price)}
           </p>
-          <PillButton variant="lichen" to={plantHref(plant)} arrow aria-label={`View ${plantName(plant)}`}>
-            View plant
+          <PillButton variant="lichen" to={plantHref(plant)} arrow>
+            View plant<span className="sr-only">: {plantName(plant)}</span>
           </PillButton>
         </div>
       </div>

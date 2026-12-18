@@ -93,7 +93,7 @@
   --shadow-popover: 0 12px 32px -12px rgb(21 18 14 / 0.28);
 
   /* Glass — HUD panels over photography only */
-  --glass-bg: rgb(21 18 14 / 0.58); /* charcoal 58% */
+  --glass-bg: rgb(21 18 14 / 0.68); /* charcoal 68%: small mono labels keep 4.5:1 over bright sky and rock */
   --glass-bg-solid: rgb(21 18 14 / 0.9); /* no backdrop-filter support */
   --glass-border: rgb(233 228 221 / 0.18); /* ash light 18% */
   --glass-blur: 14px;
@@ -141,15 +141,23 @@
   }
 
   /*
-    One focus ring for every ground: a mist halo hugging the element, a charcoal outline
-    around it. On mist the charcoal reads; on charcoal and photography the halo reads.
-    Appears instantly — never transitioned.
+    Focus ring: charcoal with a mist halo on light grounds and photography; lichen with a charcoal
+    halo on dark grounds (.ground-dark and HUD glass set the two variables). The halo keeps the ring
+    apart from the element whatever its own colour. Appears instantly — never transitioned.
   */
   :focus-visible {
-    outline: 2px solid var(--color-charcoal);
+    outline: 2px solid var(--focus-ring, var(--color-charcoal));
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--color-mist);
+    box-shadow: 0 0 0 2px var(--focus-halo, var(--color-mist));
     transition: none;
+  }
+  .ground-dark {
+    --focus-ring: var(--color-lichen);
+    --focus-halo: var(--color-charcoal);
+  }
+  .ground-light {
+    --focus-ring: var(--color-charcoal);
+    --focus-halo: var(--color-mist);
   }
   :focus:not(:focus-visible) {
     outline: none;
@@ -253,6 +261,8 @@
 
 /* Dark glass for HUD panels over photography. */
 @utility hud-glass {
+  --focus-ring: var(--color-lichen);
+  --focus-halo: var(--color-charcoal);
   background-color: var(--glass-bg-solid);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-panel);
@@ -363,6 +373,11 @@
   top: max(6rem, calc(var(--lens-y) - var(--lens-r)));
   translate: -50% -50%;
 }
+/* The keyboard lens slider is visually hidden: while it has keyboard focus, the lens ring carries the focus ring. */
+.hero-lens-scope:has(.hero-lens-key:focus-visible) .hero-lens-ring {
+  outline: 2px solid var(--color-lichen);
+  outline-offset: 4px;
+}
 @utility hero-lens-ring {
   left: var(--lens-x);
   top: var(--lens-y);
@@ -371,12 +386,31 @@
   translate: -50% -50%;
 }
 /* Left scrim behind the headline: charcoal 62% fading to nothing at 70% of the width. */
+/* Small text straight on photography: a tight charcoal halo keeps 4.5:1 over the brightest rock and sky. */
+@utility text-halo {
+  text-shadow:
+    0 0 2px var(--color-charcoal),
+    0 0 4px var(--color-charcoal),
+    0 1px 12px var(--color-charcoal);
+}
 @utility hero-scrim {
   background-image: linear-gradient(
     90deg,
     color-mix(in srgb, var(--color-charcoal) 62%, transparent) 0%,
     transparent 70%
   );
+  /* Phones: the headline and sentence run across into the bright regrown half; a soft band behind them keeps AA. */
+  @media (width < 48rem) {
+    background-image:
+      linear-gradient(
+        180deg,
+        transparent 30%,
+        color-mix(in srgb, var(--color-charcoal) 50%, transparent) 40%,
+        color-mix(in srgb, var(--color-charcoal) 50%, transparent) 66%,
+        transparent 76%
+      ),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-charcoal) 62%, transparent) 0%, transparent 70%);
+  }
 }
 
 /*

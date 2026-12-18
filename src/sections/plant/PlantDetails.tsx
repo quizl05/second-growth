@@ -72,7 +72,7 @@ export default function PlantDetails({ plant, className }: { plant: Plant; class
 
       <p className="type-body text-soot">{plant.blurb}</p>
 
-      <fieldset className="min-w-0">
+      <fieldset role="radiogroup" className="min-w-0">
         <legend className="mb-2.5 type-mono text-moss">Size</legend>
         <div className="grid grid-cols-3 gap-2">
           {plant.sizes.map((s, i) => (
