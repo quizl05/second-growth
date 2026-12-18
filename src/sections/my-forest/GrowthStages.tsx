@@ -3,9 +3,12 @@ import Line from '../../components/Line.tsx'
 import { pad2 } from '../../lib/plantFlow.ts'
 import { formatPercentFine } from '../../lib/plantFlow.ts'
 import type { ForestSummary } from '../../lib/myForest.ts'
-import burntAerial from '../../assets/images/plots/plot-sg07-burnt-960.webp'
-import regrownAerial from '../../assets/images/plots/plot-sg07-regrown-960.webp'
-import island from '../../assets/images/my-forest/island-regrown.webp'
+import { imgAttrs, responsiveImage } from '../../lib/responsive.ts'
+
+const burntAerial = responsiveImage('plots/plot-sg07-burnt-960')
+const regrownAerial = responsiveImage('plots/plot-sg07-regrown-960')
+const island = responsiveImage('my-forest/island-regrown')
+const TILE_SIZES = '(min-width: 768px) 24vw, 50vw'
 
 const tile = 'relative block aspect-square w-full overflow-hidden rounded-panel bg-haze'
 const img = 'absolute inset-0 size-full object-cover'
@@ -32,23 +35,22 @@ export default function GrowthStages({ summary, className }: { summary: ForestSu
           return (
             <li key={stage.label} aria-current={now ? 'step' : undefined} className="flex min-w-0 flex-col gap-2.5">
               <span data-reveal="media" data-reveal-delay={i * 0.06} className={cn(tile, now && 'outline-2 outline-offset-2 outline-charcoal', ahead && 'opacity-55')}>
-                {i === 0 && <img src={burntAerial} alt="" width={960} height={720} loading="lazy" className={img} />}
+                {i === 0 && <img {...imgAttrs(burntAerial, TILE_SIZES)} alt="" loading="lazy" decoding="async" className={img} />}
                 {i === 1 && (
                   <>
-                    <img src={burntAerial} alt="" width={960} height={720} loading="lazy" className={img} />
+                    <img {...imgAttrs(burntAerial, TILE_SIZES)} alt="" loading="lazy" decoding="async" className={img} />
                     <img
-                      src={regrownAerial}
+                      {...imgAttrs(regrownAerial, TILE_SIZES)}
                       alt=""
-                      width={960}
-                      height={720}
                       loading="lazy"
+                      decoding="async"
                       style={{ clipPath: `inset(0 0 0 ${burntShare}%)` }}
                       className={img}
                     />
                   </>
                 )}
-                {i === 2 && <img src={regrownAerial} alt="" width={960} height={720} loading="lazy" className={img} />}
-                {i >= 3 && <img src={island} alt="" width={2400} height={1350} loading="lazy" className={img} />}
+                {i === 2 && <img {...imgAttrs(regrownAerial, TILE_SIZES)} alt="" loading="lazy" decoding="async" className={img} />}
+                {i >= 3 && <img {...imgAttrs(island, TILE_SIZES)} alt="" loading="lazy" decoding="async" className={img} />}
               </span>
               <span className={cn('type-mono', now ? 'text-charcoal' : 'text-moss')}>
                 {pad2(i + 1)} · {date}

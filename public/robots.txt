@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with the production URL when deployed.
+Sitemap: https://second-growth.example/sitemap.xml

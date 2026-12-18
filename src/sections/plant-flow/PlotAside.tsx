@@ -4,8 +4,11 @@ import { usePrefersReducedMotion } from '../../hooks/useMediaQuery.ts'
 import { cn } from '../../lib/cn.ts'
 import { formatPercentFine, plantedPercent } from '../../lib/plantFlow.ts'
 import type { Plot } from '../../lib/types.ts'
-import burntAerial from '../../assets/images/plots/plot-sg07-burnt-960.webp'
-import regrownAerial from '../../assets/images/plots/plot-sg07-regrown-960.webp'
+import { imgAttrs, responsiveImage } from '../../lib/responsive.ts'
+
+const burntAerial = responsiveImage('plots/plot-sg07-burnt-960')
+const regrownAerial = responsiveImage('plots/plot-sg07-regrown-960')
+const ASIDE_SIZES = '(min-width: 768px) 40vw, 100vw'
 
 const LINE_S = 0.6
 
@@ -76,13 +79,11 @@ export default function PlotAside({ plot, trees, project, className }: PlotAside
         data-reveal="media"
         className="relative h-48 overflow-hidden rounded-card bg-soot md:row-span-2 md:h-auto md:aspect-4/3"
       >
-        <img src={burntAerial} alt="" width={960} height={720} decoding="async" className="absolute inset-0 size-full object-cover" />
+        <img {...imgAttrs(burntAerial, ASIDE_SIZES)} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
         <img
           ref={regrownRef}
-          src={regrownAerial}
+          {...imgAttrs(regrownAerial, ASIDE_SIZES)}
           alt=""
-          width={960}
-          height={720}
           decoding="async"
           className="absolute inset-0 size-full object-cover"
         />

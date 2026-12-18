@@ -4,13 +4,9 @@ import { ArrowRightIcon, CheckIcon } from '../../components/icons.tsx'
 import { useAddedFlash } from '../../hooks/useAddedFlash.ts'
 import { CATEGORY_SINGULAR, defaultSize, formatPrice, impactLabel } from '../../lib/catalog.ts'
 import { pricePerTree } from '../../lib/content.ts'
-import { featuredCardBg, plantImages } from '../../lib/images.ts'
+import { featuredCardBg, plantImageSets } from '../../lib/images.ts'
 import type { Plant } from '../../lib/types.ts'
 import { useCart } from '../../state/cartContext.ts'
-
-/** Studio shots are 1200 × 1500 (4:5); the monstera cutout is 1600 × 900. */
-const STUDIO_W = 1200
-const STUDIO_H = 1500
 
 const plantHref = (plant: Plant) => `/shop/${plant.slug}`
 const plantName = (plant: Plant) => plant.name.join(' ')
@@ -28,10 +24,12 @@ export function ProductCard({ plant, eager = false }: { plant: Plant; eager?: bo
     <article data-flip-id={plant.slug} data-reveal-item="" className="group/card flex min-w-0 flex-col gap-3.5">
       <Link to={plantHref(plant)} tabIndex={-1} aria-hidden="true" className="block overflow-hidden rounded-card bg-sage">
         <img
-          src={plantImages(plant).studio}
+          src={plantImageSets(plant).studio.src}
+          srcSet={plantImageSets(plant).studio.srcSet}
+          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
           alt=""
-          width={STUDIO_W}
-          height={STUDIO_H}
+          width={plantImageSets(plant).studio.width}
+          height={plantImageSets(plant).studio.height}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           className="block aspect-4/5 w-full object-cover transition-transform duration-500 ease-out group-has-[a:hover]/card:scale-[1.03] motion-reduce:transition-none motion-reduce:group-has-[a:hover]/card:scale-100"
@@ -87,10 +85,12 @@ export function FeaturedCard({ plant }: { plant: Plant }) {
         style={{ backgroundImage: `url(${featuredCardBg})` }}
       >
         <img
-          src={plantImages(plant).studio}
+          src={plantImageSets(plant).studio.src}
+          srcSet={plantImageSets(plant).studio.srcSet}
+          sizes="(min-width: 768px) 50vw, 100vw"
           alt={`${plantName(plant)} in a terracotta pot`}
-          width={1600}
-          height={900}
+          width={plantImageSets(plant).studio.width}
+          height={plantImageSets(plant).studio.height}
           decoding="async"
           className="absolute bottom-0 left-1/2 h-[104%] w-auto max-w-none -translate-x-1/2 origin-bottom object-contain transition-transform duration-700 ease-out group-has-[a:hover]/card:scale-[1.02] motion-reduce:transition-none motion-reduce:group-has-[a:hover]/card:scale-100"
         />

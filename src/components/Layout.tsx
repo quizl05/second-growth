@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header.tsx'
 import Footer from './Footer.tsx'
@@ -28,7 +28,9 @@ export default function Layout() {
         <Header />
         <main id="main" tabIndex={-1} className="outline-none">
           <PageFrame key={transitionKey(pathname)} shellRef={shellRef}>
-            <Outlet />
+            <Suspense fallback={<div className="min-h-svh" />}>
+              <Outlet />
+            </Suspense>
           </PageFrame>
         </main>
         <Footer />

@@ -20,8 +20,10 @@ import {
   type PlantDraft,
   type StepErrors,
 } from '../../lib/plantFlow.ts'
-import burntAerial from '../../assets/images/plots/plot-sg07-burnt-960.webp'
-import regrownAerial from '../../assets/images/plots/plot-sg07-regrown-960.webp'
+import { imgAttrs, responsiveImage } from '../../lib/responsive.ts'
+
+const burntAerial = responsiveImage('plots/plot-sg07-burnt-960')
+const regrownAerial = responsiveImage('plots/plot-sg07-regrown-960')
 
 export interface StepProps {
   draft: PlantDraft
@@ -84,10 +86,9 @@ export function PlotStep({ draft, update, headingRef }: StepProps) {
                   className="sr-only"
                 />
                 <img
-                  src={p.status === 'burnt' ? burntAerial : regrownAerial}
+                  {...imgAttrs(p.status === 'burnt' ? burntAerial : regrownAerial, '(min-width: 768px) 320px, 100vw')}
                   alt=""
-                  width={960}
-                  height={720}
+                  loading="lazy"
                   decoding="async"
                   className="absolute inset-0 size-full object-cover"
                 />

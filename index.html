@@ -2,17 +2,57 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Second Growth — a concept plant shop where every order funds replanting a burnt forest. Fictional brand; payments are demo only." />
-    <meta name="theme-color" content="#15120E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..400;1,9..144,300..400&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap"
+    <title>Forest — Second Growth</title>
+    <meta
+      name="description"
+      content="Second Growth is a concept plant shop where every order funds replanting a burnt forest. A fictional brand; payments are demo only."
     />
-    <title>Second Growth — every order grows it back</title>
+    <meta name="theme-color" content="#15120E" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Placeholder: set to the production URL when deployed (each route's canonical is its own path). -->
+    <link rel="canonical" href="https://second-growth.example/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Second Growth" />
+    <meta property="og:title" content="Second Growth — every order grows it back" />
+    <meta
+      property="og:description"
+      content="A concept plant shop where every order funds replanting a burnt forest. See the slope burnt, then regrown."
+    />
+    <meta property="og:url" content="https://second-growth.example/" />
+    <meta property="og:image" content="https://second-growth.example/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A burnt forest slope on the left and the same slope regrown on the right." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Second Growth — every order grows it back" />
+    <meta
+      name="twitter:description"
+      content="A concept plant shop where every order funds replanting a burnt forest."
+    />
+    <meta name="twitter:image" content="https://second-growth.example/og-image.jpg" />
+    <meta name="twitter:image:alt" content="A burnt forest slope on the left and the same slope regrown on the right." />
+
+    <!-- Fonts: self-hosted Latin subsets. Only what the first screen of / draws is preloaded. -->
+    <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- LCP: the burnt background of the forest hero (/ only). Vite rewrites the hashed URL at build time. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      imagesrcset="/src/assets/images/hero/forest-burnt-bg-w800.webp 800w, /src/assets/images/hero/forest-burnt-bg-w1400.webp 1400w, /src/assets/images/hero/forest-burnt-bg.webp 2000w"
+      imagesizes="(max-width: 767px) 450px, max(106vw, 189vh)"
+    />
   </head>
   <body>
     <div id="root"></div>

@@ -6,7 +6,7 @@ import { useFinePointer, usePrefersReducedMotion } from '../../hooks/useMediaQue
 import { KEEP_SCROLL } from '../../hooks/useScrollReset.ts'
 import { cn } from '../../lib/cn.ts'
 import { getPlant, plants } from '../../lib/content.ts'
-import { plantImages, plantThumb, preloadImage } from '../../lib/images.ts'
+import { plantImageSets, plantThumb, preloadImage } from '../../lib/images.ts'
 import type { Plant, PlantSlug } from '../../lib/types.ts'
 
 gsap.registerPlugin(useGSAP)
@@ -18,8 +18,14 @@ const PARALLAX_SCALE = 1.04
 const PARALLAX_MAX_PX = 10
 
 const plantName = (p: Plant) => p.name.join(' ')
-const forestSrc = (p: Plant) => plantImages(p).forest
-const prefetch = (p: Plant) => void preloadImage(forestSrc(p))
+const forestSet = (p: Plant) => plantImageSets(p).forest
+/** The photo fills half the page from 1024, the full width below. */
+const FOREST_SIZES = '(min-width: 1024px) 50vw, 100vw'
+const load = (p: Plant) => {
+  const { src, srcSet } = forestSet(p)
+  return preloadImage(src, srcSet, FOREST_SIZES)
+}
+const prefetch = (p: Plant) => void load(p)
 
 /** base = the photo on screen; top = the next one fading in over it. */
 interface Layers {
@@ -56,7 +62,7 @@ function useCrossfade(target: Plant, onShown: (slug: PlantSlug) => void) {
       tween.current?.kill()
       commit({ base: current.top, top: null })
     }
-    preloadImage(forestSrc(target)).then(() => {
+    load(target).then(() => {
       if (cancelled) return
       const now = layersRef.current
       if (now.base !== slug && now.top !== slug) commit({ base: now.base, top: slug })
@@ -239,10 +245,12 @@ export default function PlantPhoto({ target, onShown, className }: PlantPhotoPro
               <img
                 key={slug}
                 ref={i === 1 ? topRef : undefined}
-                src={forestSrc(p)}
+                src={forestSet(p).src}
+                srcSet={forestSet(p).srcSet}
+                sizes={FOREST_SIZES}
                 alt={isTop ? `${plantName(p)} in a mossy forest clearing` : ''}
-                width={1200}
-                height={1500}
+                width={forestSet(p).width}
+                height={forestSet(p).height}
                 decoding="async"
                 fetchPriority={i === 0 ? 'high' : undefined}
                 className="absolute inset-0 size-full object-cover"

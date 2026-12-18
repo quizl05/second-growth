@@ -70,4 +70,4 @@ Slugs: monstera, scots-pine, silver-birch, rowan, english-oak, norway-spruce, la
 - [x] 13. Page transitions + scroll reveals
 - [x] 14. Mobile pass (390, 360, 768, landscape)
 - [x] 15. Reduced motion + accessibility pass
-- [ ] 16. Performance (image sizes, lazy loading, Lighthouse) + deploy prep
+- [x] 16. Performance (image sizes, lazy loading, Lighthouse) + deploy prep

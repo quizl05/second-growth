@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import PillButton from '../PillButton.tsx'
 import { TreeGlyph } from '../TreeGlyph.tsx'
 import { formatPrice } from '../../lib/catalog.ts'
-import { featuredCardBg, plantImages } from '../../lib/images.ts'
+import { featuredCardBg, plantImageSets } from '../../lib/images.ts'
+import { imgAttrs } from '../../lib/responsive.ts'
 import { MAX_QTY, lineName, type ResolvedLine } from '../../state/cart.ts'
 import { useCart } from '../../state/cartContext.ts'
 import type { ForestOrder } from '../../state/myForestStore.ts'
@@ -25,7 +26,7 @@ function lineReadout(line: ResolvedLine): string {
 
 /** Studio shot on sage; the monstera is a cutout, so it stands on the moss backdrop like its catalog card. */
 function LineThumb({ line }: { line: ResolvedLine }) {
-  const src = plantImages(line.plant).studio
+  const studio = plantImageSets(line.plant).studio
   if (line.plant.featured) {
     return (
       <div
@@ -33,10 +34,9 @@ function LineThumb({ line }: { line: ResolvedLine }) {
         style={{ backgroundImage: `url(${featuredCardBg})` }}
       >
         <img
-          src={src}
+          {...imgAttrs(studio, '222px')}
           alt=""
-          width={1600}
-          height={900}
+          loading="lazy"
           decoding="async"
           className="absolute bottom-0 left-1/2 h-[104%] w-auto max-w-none -translate-x-1/2"
         />
@@ -45,10 +45,9 @@ function LineThumb({ line }: { line: ResolvedLine }) {
   }
   return (
     <img
-      src={src}
+      {...imgAttrs(studio, '96px')}
       alt=""
-      width={1200}
-      height={1500}
+      loading="lazy"
       decoding="async"
       className="h-30 w-24 shrink-0 rounded-panel bg-sage object-cover"
     />

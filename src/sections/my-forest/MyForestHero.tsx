@@ -6,8 +6,10 @@ import { usePrefersReducedMotion } from '../../hooks/useMediaQuery.ts'
 import { cn } from '../../lib/cn.ts'
 import Line from '../../components/Line.tsx'
 import { pinSpots, type ForestSummary, type PlantedTree } from '../../lib/myForest.ts'
-import island from '../../assets/images/my-forest/island-regrown.webp'
-import burntAerial from '../../assets/images/plots/plot-sg07-burnt-960.webp'
+import { imgAttrs, responsiveImage } from '../../lib/responsive.ts'
+
+const island = responsiveImage('my-forest/island-regrown')
+const burntAerial = responsiveImage('plots/plot-sg07-burnt-960')
 
 /** Count-up length (delay included, ≤ 1s); figures under COUNT_MIN just appear. */
 const COUNT_S = 0.85
@@ -162,10 +164,8 @@ export default function MyForestHero({ summary, headingRef }: HeroProps) {
         <div className="relative -mx-4 mt-4 aspect-5/4 overflow-hidden max-md:island-mask-band md:static md:m-0 md:aspect-auto md:overflow-visible">
           <div className="absolute top-1/2 left-1/2 aspect-video w-[160%] -translate-1/2 md:right-[-4%] md:left-auto md:w-[82%] md:translate-x-0 md:island-mask-side">
             <img
-              src={island}
+              {...imgAttrs(island, '(min-width: 768px) 82vw, 160vw')}
               alt={`Your plot ${summary.plot.id} shown as a floating island of young pines, birch and fern`}
-              width={2400}
-              height={1350}
               fetchPriority="high"
               className="absolute inset-0 size-full object-cover"
             />
@@ -221,10 +221,9 @@ export function EmptyForestHero({ headingRef }: { headingRef: Ref<HTMLHeadingEle
 
         <div className="relative -mx-4 mt-6 aspect-4/3 md:absolute md:top-[18%] md:right-[5%] md:m-0 md:w-[min(46%,44rem)]">
           <img
-            src={burntAerial}
+            {...imgAttrs(burntAerial, '(min-width: 768px) 44vw, 100vw')}
             alt="Plot SG-07 from above, still burnt"
-            width={960}
-            height={720}
+            decoding="async"
             className="absolute inset-0 size-full object-cover burnt-patch-mask"
           />
         </div>

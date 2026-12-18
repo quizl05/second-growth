@@ -1,0 +1,221 @@
+{
+  "catalog/extra/card-bg-moss": {
+    "width": 1200,
+    "height": 675,
+    "variants": [
+      600
+    ]
+  },
+  "catalog/forest/english-oak": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/lady-fern": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/monstera": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      1000,
+      1500
+    ]
+  },
+  "catalog/forest/moss-bowl": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/norway-spruce": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/rowan": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/scots-pine": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/silver-birch": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/forest/_empty-clearing": {
+    "width": 1400,
+    "height": 1751,
+    "variants": [
+      600,
+      1000
+    ]
+  },
+  "catalog/studio/english-oak": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "catalog/studio/lady-fern": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "catalog/studio/monstera-cutout": {
+    "width": 1200,
+    "height": 675,
+    "variants": [
+      600
+    ]
+  },
+  "catalog/studio/moss-bowl": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "catalog/studio/norway-spruce": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "catalog/studio/rowan": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "catalog/studio/scots-pine": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "catalog/studio/silver-birch": {
+    "width": 800,
+    "height": 1000,
+    "variants": [
+      400
+    ]
+  },
+  "hero/forest-burnt-bg": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1400
+    ]
+  },
+  "hero/forest-burnt-fg": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1400
+    ]
+  },
+  "hero/forest-burnt-mid": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1400
+    ]
+  },
+  "hero/forest-regrown-bg": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1400
+    ]
+  },
+  "hero/forest-regrown-fg": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1400
+    ]
+  },
+  "hero/forest-regrown-mid": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1400
+    ]
+  },
+  "my-forest/island-regrown": {
+    "width": 2000,
+    "height": 1125,
+    "variants": [
+      800,
+      1200
+    ]
+  },
+  "particles/particles-ash": {
+    "width": 1400,
+    "height": 788,
+    "variants": [
+      700
+    ]
+  },
+  "particles/particles-pollen": {
+    "width": 1400,
+    "height": 788,
+    "variants": [
+      700
+    ]
+  },
+  "plots/plot-sg07-burnt-960": {
+    "width": 960,
+    "height": 720,
+    "variants": [
+      480
+    ]
+  },
+  "plots/plot-sg07-regrown-960": {
+    "width": 960,
+    "height": 720,
+    "variants": [
+      480
+    ]
+  }
+}

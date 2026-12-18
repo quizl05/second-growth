@@ -1,4 +1,5 @@
 import type { Plant } from './types.ts'
+import { responsiveImage, type ResponsiveImage } from './responsive.ts'
 
 /*
   Every catalog image, keyed by its path relative to images/catalog/
@@ -30,6 +31,13 @@ export function plantImages(plant: Pick<Plant, 'studio' | 'forest'>): PlantImage
   return { studio: catalogImage(plant.studio), forest: catalogImage(plant.forest) }
 }
 
+const stripExt = (path: string) => path.replace(/\.webp$/, '')
+
+/** The same two images with srcset variants and intrinsic sizes, for <img> tags. */
+export function plantImageSets(plant: Pick<Plant, 'studio' | 'forest'>): { studio: ResponsiveImage; forest: ResponsiveImage } {
+  return { studio: responsiveImage('catalog/' + stripExt(plant.studio)), forest: responsiveImage('catalog/' + stripExt(plant.forest)) }
+}
+
 /** 128 × 160 crop of a plant's forest photo, for the plant-page thumbnail strip (64 × 80 at 2×). */
 export function plantThumb(plant: Pick<Plant, 'slug'>): string {
   return catalogImage(`thumbs/${plant.slug}.webp`)
@@ -41,11 +49,14 @@ const preloads = new Map<string, Promise<void>>()
  * Fetch and decode an image once; later calls share the same promise. Resolves on failure too,
  * so callers never hang on a broken image (the <img> then shows its own fallback).
  */
-export function preloadImage(src: string): Promise<void> {
+export function preloadImage(src: string, srcSet?: string, sizes?: string): Promise<void> {
   let done = preloads.get(src)
   if (!done) {
     const img = new Image()
     img.decoding = 'async'
+    // Same srcset and sizes as the <img> that will show it, so both pick the same file.
+    if (srcSet) img.srcset = srcSet
+    if (sizes) img.sizes = sizes
     img.src = src
     done = img.decode().catch(() => undefined)
     preloads.set(src, done)

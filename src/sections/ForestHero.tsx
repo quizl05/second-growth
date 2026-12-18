@@ -15,18 +15,19 @@ import { getLensMaskUrl, supportsMaskImage } from '../lib/lensMask.ts'
 
 gsap.registerPlugin(useGSAP)
 
-import burntBg from '../assets/images/hero/forest-burnt-bg.webp'
-import burntMid from '../assets/images/hero/forest-burnt-mid.webp'
-import burntFg from '../assets/images/hero/forest-burnt-fg.webp'
-import regrownBg from '../assets/images/hero/forest-regrown-bg.webp'
-import regrownMid from '../assets/images/hero/forest-regrown-mid.webp'
-import regrownFg from '../assets/images/hero/forest-regrown-fg.webp'
-import particlesAsh from '../assets/images/particles/particles-ash.webp'
-import particlesPollen from '../assets/images/particles/particles-pollen.webp'
+import { imgAttrs, responsiveImage, type ResponsiveImage } from '../lib/responsive.ts'
 
-/** Intrinsic size of every hero layer and particle sheet. */
-const IMG_W = 2720
-const IMG_H = 1530
+const burntBg = responsiveImage('hero/forest-burnt-bg')
+const burntMid = responsiveImage('hero/forest-burnt-mid')
+const burntFg = responsiveImage('hero/forest-burnt-fg')
+const regrownBg = responsiveImage('hero/forest-regrown-bg')
+const regrownMid = responsiveImage('hero/forest-regrown-mid')
+const regrownFg = responsiveImage('hero/forest-regrown-fg')
+const particlesAsh = responsiveImage('particles/particles-ash')
+const particlesPollen = responsiveImage('particles/particles-pollen')
+/** A layer is 106% of the hero box, cover-cropped: as wide as the viewport or as tall-and-16:9, whichever is larger.
+ *  Phones get a deliberately lower pick (the layers are soft photographs under a scrim). */
+const LAYER_SIZES = '(max-width: 767px) 450px, max(106vw, 189vh)'
 
 const plot = getPlot('SG-07')!
 const fmt = (n: number) => n.toLocaleString('en-US')
@@ -248,17 +249,6 @@ function useOffscreenFlag(sectionRef: RefObject<HTMLElement | null>) {
 
 type ParticleMode = 'webgl' | 'images'
 
-function canUseWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas')
-    const gl = c.getContext('webgl2') ?? c.getContext('webgl')
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    return !!gl
-  } catch {
-    return false
-  }
-}
-
 /**
  * Three.js particles. `three` is imported only after the page has loaded and the browser is idle,
  * so it never competes with the hero images. Any failure falls back to the particle images.
@@ -333,11 +323,12 @@ function afterLoadIdle(fn: () => void): () => void {
 }
 
 interface LayerProps {
-  src: string
+  image: ResponsiveImage
   /** Clip to the lens (regrown layers, pollen). The clip sits on an unscaled wrapper in section space. */
   lens?: boolean
   eager?: boolean
-  priority?: boolean
+  /** high = the LCP layer; low = hidden under the lens at rest, needed a moment later. */
+  priority?: 'high' | 'low'
   /** Particles: black-ground sheets composited with screen. */
   blend?: boolean
   className?: string
@@ -350,16 +341,14 @@ interface LayerProps {
  * Lens layers get an extra counter wrapper: the outer one carries the clip or noise mask and its
  * breathing transform, the inner one undoes that transform so the photograph stays still.
  */
-function Layer({ src, lens, eager, priority, blend, className, depth }: LayerProps) {
+function Layer({ image, lens, eager, priority, blend, className, depth }: LayerProps) {
   const img = (
     <img
-      src={src}
+      {...imgAttrs(image, LAYER_SIZES)}
       alt=""
-      width={IMG_W}
-      height={IMG_H}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      fetchPriority={priority ? 'high' : 'auto'}
+      fetchPriority={priority ?? 'auto'}
       data-depth={depth}
       className="absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover"
     />
@@ -409,7 +398,7 @@ export default function ForestHero() {
   useOffscreenFlag(sectionRef)
 
   // WebGL particles unless motion is reduced or WebGL is missing; otherwise the particle images.
-  const [webglOk, setWebglOk] = useState(canUseWebGL)
+  const [webglOk, setWebglOk] = useState(true)
   const particleMode: ParticleMode = !reducedMotion && webglOk ? 'webgl' : 'images'
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const onParticlesFail = useCallback(() => setWebglOk(false), [])
@@ -431,10 +420,10 @@ export default function ForestHero() {
       </p>
 
       {/* 1–4: backgrounds and mids, burnt base with regrown clipped above each */}
-      <Layer src={burntBg} depth="bg" eager priority />
-      <Layer src={regrownBg} depth="bg" eager lens />
-      <Layer src={burntMid} depth="mid" eager priority />
-      <Layer src={regrownMid} depth="mid" eager lens />
+      <Layer image={burntBg} depth="bg" eager priority="high" />
+      <Layer image={regrownBg} depth="bg" eager priority="low" lens />
+      <Layer image={burntMid} depth="mid" eager />
+      <Layer image={regrownMid} depth="mid" eager priority="low" lens />
 
       {/* 5: left scrim for the headline */}
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
@@ -450,8 +439,8 @@ export default function ForestHero() {
       </div>
 
       {/* 7–8: foregrounds */}
-      <Layer src={burntFg} depth="fg" eager />
-      <Layer src={regrownFg} depth="fg" eager lens />
+      <Layer image={burntFg} depth="fg" eager />
+      <Layer image={regrownFg} depth="fg" eager priority="low" lens />
       {/* From 1024 the mono coordinates line sits on the foreground rock: a low fade above the fg keeps it AA. */}
       <div
         aria-hidden="true"
@@ -470,8 +459,8 @@ export default function ForestHero() {
         />
       ) : (
         <>
-          <Layer src={particlesAsh} depth="particles" blend className="opacity-80" />
-          <Layer src={particlesPollen} depth="particles" blend lens />
+          <Layer image={particlesAsh} depth="particles" blend priority="low" className="opacity-80" />
+          <Layer image={particlesPollen} depth="particles" blend priority="low" lens />
         </>
       )}
 
